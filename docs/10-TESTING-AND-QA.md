@@ -303,7 +303,7 @@ Verify:
 
 ## 16. API Tests
 
-Test every endpoint defined in `06-API-SPECIFICATION.md`.
+Test every endpoint defined in `docs/06-API-SPECIFICATION.md`.
 
 ### Reference endpoints
 

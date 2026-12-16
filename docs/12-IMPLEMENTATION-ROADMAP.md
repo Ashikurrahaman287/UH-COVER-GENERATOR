@@ -116,7 +116,7 @@ The objective is to build UH Cover Studio systematically without skipping founda
 
 ### Acceptance criteria
 
-- Design follows `03-DESIGN-SYSTEM.md`.
+- Design follows `docs/03-DESIGN-SYSTEM.md`.
 - Layout works on desktop, tablet, and mobile.
 - Shared components are reusable.
 - Accessibility basics are implemented.

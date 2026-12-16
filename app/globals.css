@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --primary: #0756a5;
+  --secondary: #55a9f5;
+  --background: #f4f8fc;
+  --surface: #ffffff;
+  --main-text: #172b45;
+  --accent: #008c98;
+  --success: #16a34a;
+  --error: #dc2626;
+  --warning: #d97706;
+  --border: #e2e8f0;
+  --muted-text: #64748b;
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-main: var(--main-text);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-muted: var(--muted-text);
+  --font-sans: var(--font-geist-sans), "Noto Sans Bengali", sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--background);
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--main-text);
+  font-family: var(--font-geist-sans), "Noto Sans Bengali", sans-serif;
+}

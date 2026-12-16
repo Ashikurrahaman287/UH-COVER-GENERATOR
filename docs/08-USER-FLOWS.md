@@ -218,7 +218,7 @@ Maximum group size: 10 students total, including the representative.
 
 Only fields necessary to create a usable cover page should be mandatory.
 
-The AI agent must follow the field requirements defined in `02-PRODUCT-REQUIREMENTS.md` and the data model in `07-TEMPLATE-SPECIFICATION.md`.
+The AI agent must follow the field requirements defined in `docs/02-PRODUCT-REQUIREMENTS.md` and the data model in `docs/07-TEMPLATE-SPECIFICATION.md`.
 
 ## 8. Flow F — Live A4 Preview
 
