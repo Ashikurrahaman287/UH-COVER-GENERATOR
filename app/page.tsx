@@ -1,21 +1,36 @@
-import { Container } from "@/components/layout/container";
-import { Badge } from "@/components/ui/badge";
+import type { Metadata } from "next";
+import { FAQSection } from "@/components/landing/faq-section";
+import { FeaturesSection } from "@/components/landing/features-section";
+import { FinalCTA } from "@/components/landing/final-cta";
+import { HeroSection } from "@/components/landing/hero-section";
+import { HowItWorks } from "@/components/landing/how-it-works";
+import { PrivacySection } from "@/components/landing/privacy-section";
+import { TemplatesShowcase } from "@/components/landing/templates-showcase";
+import { UniversitiesSection } from "@/components/landing/universities-section";
+import { ValueStrip } from "@/components/landing/value-strip";
+
+export const metadata: Metadata = {
+  title: "UH Cover Studio | Free Academic Cover Page Generator",
+  description: "Create professional academic cover pages for university assignments, lab reports, term papers, projects, and research papers with UH Cover Studio by Undergraduate Hub.",
+  openGraph: {
+    title: "UH Cover Studio | Free Academic Cover Page Generator",
+    description: "Professional academic cover pages for university students in Bangladesh.",
+    type: "website",
+  },
+};
 
 export default function Home() {
   return (
     <main>
-      <Container className="py-12 sm:py-16 lg:py-20">
-        <section aria-labelledby="foundation-title" className="max-w-3xl border-l-4 border-primary bg-surface px-6 py-8 shadow-sm sm:px-8">
-          <Badge variant="primary">Application shell</Badge>
-          <p className="mt-6 text-sm font-semibold text-accent">Undergraduate Hub</p>
-          <h1 id="foundation-title" className="mt-2 text-3xl font-bold leading-tight text-main sm:text-4xl">
-            UH Cover Studio
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-7 text-muted">
-            The shared application design system is prepared for the next approved product task.
-          </p>
-        </section>
-      </Container>
+      <HeroSection />
+      <ValueStrip />
+      <HowItWorks />
+      <FeaturesSection />
+      <UniversitiesSection />
+      <TemplatesShowcase />
+      <PrivacySection />
+      <FAQSection />
+      <FinalCTA />
     </main>
   );
 }
