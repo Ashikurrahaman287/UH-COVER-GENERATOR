@@ -339,7 +339,7 @@ The project will be developed in 14 tasks.
 
 Each task must be completed and tested before proceeding to the next task.
 
-Refer to `docs/11-TASK-ROADMAP.md` for the detailed development plan.
+Refer to `docs/12-IMPLEMENTATION-ROADMAP.md` for the detailed development plan.
 
 ---
 
@@ -354,14 +354,13 @@ Important files:
 - `docs/01-PROJECT-OVERVIEW.md` — Product vision and overview.
 - `docs/02-PRODUCT-REQUIREMENTS.md` — Detailed feature requirements.
 - `docs/03-DESIGN-SYSTEM.md` — Visual identity and design tokens.
-- `docs/04-UI-UX-GUIDELINES.md` — Interface and interaction rules.
-- `docs/05-TECHNICAL-ARCHITECTURE.md` — Technical architecture.
-- `docs/06-DATABASE-SCHEMA.md` — Supabase database structure.
-- `docs/07-PRIVACY-AND-SECURITY.md` — Privacy and security rules.
-- `docs/08-TEMPLATE-SPECIFICATIONS.md` — Template requirements.
-- `docs/09-UNIVERSITY-DIRECTORY.md` — University information.
+- `docs/04-TECHNICAL-ARCHITECTURE.md` — Technical architecture.
+- `docs/05-DATABASE-SCHEMA.md` — Supabase database structure.
+- `docs/07-TEMPLATE-SPECIFICATION.md` — Template requirements.
 - `docs/10-TESTING-AND-QA.md` — Testing requirements.
-- `docs/11-TASK-ROADMAP.md` — Development roadmap.
+- `docs/12-IMPLEMENTATION-ROADMAP.md` — Development roadmap.
+
+Additional future task documents: `docs/07-PRIVACY-AND-SECURITY.md` and `docs/09-UNIVERSITY-DIRECTORY.md`. The UI/UX guidance is available at `docs/13-UI-UX-GUIDELINES.md`. `docs/11-TASK-ROADMAP.md` is an outdated reference; `docs/12-IMPLEMENTATION-ROADMAP.md` is canonical.
 
 Read `AGENTS.md` before making project changes.
 

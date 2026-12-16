@@ -200,8 +200,8 @@ Twelve root-level specification files were moved to the numbered `docs/` hierarc
 ## 11. Known Issues
 
 - Supabase project selection and integration remain pending owner approval.
-- The instruction set references four missing documents: UI/UX Guidelines, Privacy/Security, University Directory, and Task Roadmap.
-- Template filename naming differs: existing file is `docs/07-TEMPLATE-SPECIFICATION.md`; instructions also reference `docs/08-TEMPLATE-SPECIFICATIONS.md`.
+- The instruction set references four absent filenames: UI/UX Guidelines, Privacy/Security, University Directory, and Task Roadmap. Classification is documented in the final review section below.
+- Template filename mismatch is resolved: `docs/07-TEMPLATE-SPECIFICATION.md` is canonical; instruction references to `docs/08-TEMPLATE-SPECIFICATIONS.md` were corrected.
 - ESLint 9.39.5 is retained for compatibility with Next 16.5.2 plugin peer ranges. npm notes that ESLint 9 is no longer supported by the registry.
 - No automated test suite was added; Task 01.1 did not require feature tests.
 
@@ -225,3 +225,17 @@ The Next.js application is initialized at repository root and is runnable locall
 **Foundation ready for Task 02.**
 
 Task 02 must not start automatically. The project owner must explicitly approve the next task.
+
+## 15. Final Consistency Review Corrections
+
+- All 12 numbered specification files exist under `docs/`.
+- Missing instruction-referenced documents were classified: `docs/04-UI-UX-GUIDELINES.md` is required for Task 02 preparation; `docs/07-PRIVACY-AND-SECURITY.md` is required for Task 12; `docs/09-UNIVERSITY-DIRECTORY.md` is required for Task 04; `docs/11-TASK-ROADMAP.md` is outdated because `docs/12-IMPLEMENTATION-ROADMAP.md` is the verified roadmap.
+- The canonical template specification is `docs/07-TEMPLATE-SPECIFICATION.md`. References to `docs/08-TEMPLATE-SPECIFICATIONS.md` were removed from active instruction and status documentation.
+- Next.js added two appended agent-guidance blocks to `AGENTS.md`. They describe framework-generated behavior and do not conflict with or replace the original UH Cover Studio instructions.
+- Complete npm audit: 0 vulnerabilities. Production-only audit: 0 vulnerabilities. Development-only audit: 0 vulnerabilities.
+- `.env.example` contains only three empty placeholder variable names: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY`.
+- `.env.local` does not exist. No `.env*`, secret, credential, or private-key file is tracked by Git.
+- Git rename detection from the original audit baseline confirms all 12 specification moves as 99-100% preserved, with only three moved documents receiving small reference edits.
+- The original instruction and planning files remain present: `AGENTS.md`, `AI-START-HERE.md`, `START-HERE.md`, `README.md`, `PROJECT_STATUS.md`, and the 12 specifications.
+- Current worktree modifications are limited to `AGENTS.md`, `PROJECT_STATUS.md`, `README.md`, and `reports/TASK-01.1-INITIALIZATION-REPORT.md`.
+- The development server was terminated with `kill_terminal`. Port 3000 returned `False` for `Test-NetConnection`, confirming it is no longer listening.

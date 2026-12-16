@@ -370,14 +370,18 @@ Important files include:
 - docs/01-PROJECT-OVERVIEW.md
 - docs/02-PRODUCT-REQUIREMENTS.md
 - docs/03-DESIGN-SYSTEM.md
-- docs/04-UI-UX-GUIDELINES.md
-- docs/05-TECHNICAL-ARCHITECTURE.md
-- docs/06-DATABASE-SCHEMA.md
-- docs/07-PRIVACY-AND-SECURITY.md
-- docs/08-TEMPLATE-SPECIFICATIONS.md
-- docs/09-UNIVERSITY-DIRECTORY.md
+- docs/04-TECHNICAL-ARCHITECTURE.md
+- docs/05-DATABASE-SCHEMA.md
+- docs/07-TEMPLATE-SPECIFICATION.md
 - docs/10-TESTING-AND-QA.md
-- docs/11-TASK-ROADMAP.md
+- docs/12-IMPLEMENTATION-ROADMAP.md
+
+The following instruction-referenced documents do not exist yet:
+
+- docs/13-UI-UX-GUIDELINES.md — approved Task 02 UI/UX reference.
+- docs/07-PRIVACY-AND-SECURITY.md — required for Task 12 and overall privacy/security work.
+- docs/09-UNIVERSITY-DIRECTORY.md — required for Task 04 university-directory work.
+- docs/11-TASK-ROADMAP.md — no longer required because docs/12-IMPLEMENTATION-ROADMAP.md is the verified roadmap.
 
 Do not invent decisions that have not been approved.
 
