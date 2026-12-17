@@ -17,8 +17,8 @@
 | Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
 | Completed Tasks | 11 |
-| Current Task | Task 12 — Admin OTP Login Portal and Admin Dashboard |
-| Next Development Task | Task 13 — Complete Testing & Quality Assurance (not started) |
+| Current Task | Task 13 — Submission Management, Search and Filters |
+| Next Development Task | Task 14 — Production Preparation & Deployment (not started) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
 | Database | Supabase PostgreSQL |
@@ -61,7 +61,7 @@ Do not count a drafted document as a completed application development task.
 
 ### Phase 4 — Quality Assurance & Launch
 
-- [ ] Task 13 — Complete Testing & Quality Assurance
+- [ ] Task 13 — Submission Management, Search and Filters (implemented locally; live credentials pending)
 - [ ] Task 14 — Production Preparation & Deployment
 
 ---
