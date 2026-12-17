@@ -101,7 +101,7 @@ export function TemplateGallery() {
             </h1>
             <p className="mt-4 text-base leading-7 text-muted">
               Browse the Universal and university-specific template collection.
-              All six Universal template renderers are available for sample preview.
+              Universal cover themes and university-specific templates are available for sample preview.
             </p>
           </div>
 

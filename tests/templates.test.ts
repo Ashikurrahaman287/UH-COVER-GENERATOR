@@ -18,10 +18,10 @@ import {
   validateTemplateRegistry,
 } from "../lib/templates.ts";
 
-test("registry contains six Universal and ten university-specific templates", () => {
-  assert.equal(filterTemplatesByScope("universal").length, 6);
+test("registry contains nine Universal and ten university-specific templates", () => {
+  assert.equal(filterTemplatesByScope("universal").length, 9);
   assert.equal(filterTemplatesByScope("university-specific").length, 10);
-  assert.equal(getTemplates().length, 16);
+  assert.equal(getTemplates().length, 19);
 });
 
 test("template IDs are unique", () => {
@@ -29,7 +29,7 @@ test("template IDs are unique", () => {
   assert.equal(new Set(ids).size, ids.length);
 });
 
-test("all six Universal and ten university-specific templates are available", () => {
+test("all nine Universal and ten university-specific templates are available", () => {
   assert.equal(coverTemplates.every((template) => template.status === "available"), true);
   assert.equal(coverTemplates.every((template) => Boolean(template.rendererKey)), true);
 });
@@ -51,7 +51,7 @@ test("academic categories include all required values", () => {
   ]);
 });
 
-test("renderer registry contract contains exactly the six Universal IDs", () => {
+test("renderer registry contract contains the Universal theme IDs", () => {
   assert.deepEqual([...universalTemplateRendererIds], [
     "uh-classic",
     "uh-modern",
@@ -59,8 +59,11 @@ test("renderer registry contract contains exactly the six Universal IDs", () => 
     "uh-technical",
     "uh-research",
     "uh-group",
+    "uh-academic-formal",
+    "uh-editorial",
+    "uh-grid",
   ]);
-  assert.equal(new Set(universalTemplateRendererIds).size, 6);
+  assert.equal(new Set(universalTemplateRendererIds).size, 9);
 });
 
 test("findTemplateById handles valid and invalid IDs safely", () => {
@@ -84,12 +87,12 @@ test("search finds template descriptions", () => {
 });
 
 test("scope, category, status, and university filters work", () => {
-  assert.equal(filterTemplatesByScope("universal").length, 6);
+  assert.equal(filterTemplatesByScope("universal").length, 9);
   assert.equal(filterTemplatesByScope("university-specific").length, 10);
   assert.equal(filterTemplatesByCategory("Lab Report").length >= 1, true);
   assert.equal(filterTemplatesByStatus("coming-soon").length, 0);
-  assert.equal(filterTemplatesByStatus("available").length, 16);
-  assert.equal(filterTemplatesByUniversity("ewu").length, 7);
+  assert.equal(filterTemplatesByStatus("available").length, 19);
+  assert.equal(filterTemplatesByUniversity("ewu").length, 10);
 });
 
 test("group support and selection eligibility are explicit", () => {
