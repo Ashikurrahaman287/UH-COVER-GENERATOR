@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import Link from "next/link";
 import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { FormError, FormLabel, Input, Textarea } from "@/components/ui/form";
 import { academicCategories } from "@/lib/templates";
+import { TemplatePreview } from "@/components/templates/template-preview";
+import { toLivePreviewData } from "@/lib/live-preview-data";
 import {
   coverInformationSchema,
   getSelectionDisplay,
@@ -52,6 +54,7 @@ export function CoverEditor() {
 
   const [completed, setCompleted] = useState<CoverInformation | null>(null);
   const [groupSubmissionEnabled, setGroupSubmissionEnabled] = useState(false);
+  const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
 
 
   const selection = getSelectionDisplay(universityId, templateId);
@@ -113,6 +116,13 @@ export function CoverEditor() {
     control: form.control,
     name: "groupMembers",
   });
+
+  const watchedValues = useWatch({ control: form.control });
+  const previewData = toLivePreviewData(
+    watchedValues as CoverInformationInput,
+    displayUniversityName,
+    universityId === "other" ? "Other" : selection.universityAcronym ?? "",
+  );
 
 
   function setRepresentative(index: number) {
@@ -197,7 +207,13 @@ export function CoverEditor() {
             <div className="rounded-lg border border-border bg-surface p-4"><p className="text-xs font-bold uppercase text-muted">Template</p><p className="mt-1 text-sm font-semibold text-main">{selection.template.name}</p>{selection.template.scope === "university-specific" ? <p className="mt-1 text-xs text-muted">UH-designed university-oriented template — not official</p> : null}</div>
           </div>
 
-          <form className="mt-6 space-y-6" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+          <div className="mt-6 grid grid-cols-2 rounded-lg border border-border bg-surface p-1 lg:hidden" role="tablist" aria-label="Editor view">
+            <button type="button" role="tab" aria-selected={mobileView === "edit"} onClick={() => setMobileView("edit")} className={`min-h-11 rounded-md text-sm font-semibold ${mobileView === "edit" ? "bg-primary text-white" : "text-muted"}`}>Edit</button>
+            <button type="button" role="tab" aria-selected={mobileView === "preview"} onClick={() => setMobileView("preview")} className={`min-h-11 rounded-md text-sm font-semibold ${mobileView === "preview" ? "bg-primary text-white" : "text-muted"}`}>Preview</button>
+          </div>
+
+          <div className="mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_520px] lg:items-start lg:gap-6">
+          <form className={`${mobileView === "edit" ? "block" : "hidden"} space-y-6 lg:block`} onSubmit={form.handleSubmit(onSubmit)} noValidate>
             <section className="rounded-lg border border-border bg-surface p-5 sm:p-6" aria-labelledby="academic-heading">
               <h2 id="academic-heading" className="text-lg font-semibold text-main">Academic Information</h2>
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -237,7 +253,7 @@ export function CoverEditor() {
                     <div key={field.id} className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-[minmax(180px,1fr)_minmax(140px,0.7fr)_auto_auto] sm:items-end">
                       <div><FormLabel htmlFor={`member-name-${index}`}>Member Name *</FormLabel><Input id={`member-name-${index}`} {...form.register(`groupMembers.${index}.name`)} />{form.formState.errors.groupMembers?.[index]?.name ? <FormError className="mt-1">{form.formState.errors.groupMembers[index]?.name?.message}</FormError> : null}</div>
                       <div><FormLabel htmlFor={`member-id-${index}`}>Student ID *</FormLabel><Input id={`member-id-${index}`} {...form.register(`groupMembers.${index}.studentId`)} />{form.formState.errors.groupMembers?.[index]?.studentId ? <FormError className="mt-1">{form.formState.errors.groupMembers[index]?.studentId?.message}</FormError> : null}</div>
-                      <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-main"><input type="radio" name="representative" checked={fields[index]?.representative} onChange={() => setRepresentative(index)} />Representative</label>
+                      <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-main"><input type="radio" name="representative" checked={form.getValues(`groupMembers.${index}.representative`)} onChange={() => setRepresentative(index)} />Representative</label>
                       <Button type="button" variant="outline" size="icon" aria-label={`Remove member ${index + 1}`} disabled={fields.length === 1} onClick={() => remove(index)}><Trash2 className="size-4" aria-hidden="true" /></Button>
                     </div>
                   ))}</div>
@@ -252,6 +268,28 @@ export function CoverEditor() {
               <Button type="submit" onClick={submitCurrentValues} className="w-full sm:w-auto">Continue to preview readiness</Button>
             </div>
           </form>
+
+          <aside className={`${mobileView === "preview" ? "block" : "hidden"} lg:sticky lg:top-24 lg:block`} aria-label="Live A4 cover preview">
+            <div className="rounded-lg border border-border bg-surface p-4">
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold uppercase text-accent">Live preview</p>
+                  <p className="mt-1 text-sm font-semibold text-main">{selection.template.name}</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-[#edf5fc] px-2 py-1 text-[11px] font-semibold text-primary">A4 · Updates live</span>
+              </div>
+              <div className="overflow-auto rounded-md bg-[#e9eef4] p-3">
+                <div className="mx-auto w-fit min-w-fit">
+                  <TemplatePreview templateId={templateId ?? ""} data={previewData} scale={mobileView === "preview" ? 0.32 : 0.52} />
+                </div>
+              </div>
+              <p className="mt-3 text-xs leading-5 text-muted">This is a preview, not the exported final document. Optional values remain intentionally omitted.</p>
+              {(previewData.title.length > 250 || previewData.courseTitle.length > 200 || (previewData.groupMembers?.length ?? 0) > 10)
+                ? <p className="mt-2 rounded-md bg-[#fff7ed] px-3 py-2 text-xs font-medium text-warning" role="status">Content may exceed the safe A4 area. Shorten long fields or reduce group size.</p>
+                : null}
+            </div>
+          </aside>
+          </div>
         </div>
       </Container>
     </main>

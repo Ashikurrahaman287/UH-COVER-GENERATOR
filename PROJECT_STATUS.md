@@ -16,9 +16,9 @@
 | Organization | Undergraduate Hub |
 | Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
-| Completed Tasks | 8 |
-| Current Task | Task 08 — Cover Information Editor |
-| Next Development Task | Task 09 — Live A4 Preview Engine (awaiting owner approval) |
+| Completed Tasks | 9 |
+| Current Task | Task 09 — Live A4 Preview Engine |
+| Next Development Task | Task 10 — PDF, PNG & Print Export (awaiting owner approval) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
 | Database | Supabase PostgreSQL |
@@ -27,7 +27,7 @@
 
 ## 2. Overall Progress
 
-**Current progress: 8 / 14 development tasks completed.**
+**Current progress: 9 / 14 development tasks completed.**
 
 The documentation preparation process is separate from the 14 development tasks.
 
@@ -51,7 +51,7 @@ Do not count a drafted document as a completed application development task.
 - [x] Task 06 — Universal Cover Templates
 - [x] Task 07 — University-Specific Templates
 - [x] Task 08 — Cover Information Editor
-- [ ] Task 09 — Live A4 Preview Engine
+- [x] Task 09 — Live A4 Preview Engine
 - [ ] Task 10 — PDF, PNG & Print Export
 
 ### Phase 3 — Backend & Security
@@ -328,6 +328,22 @@ Known issues: Live A4 preview, PDF/PNG/print export, Supabase storage, and produ
 
 ---
 
+### Task 09 — Live A4 Preview Engine
+
+Status: Completed
+
+Completion date: 2026-12-17
+
+Implementation summary: Completed Phase A Task 08 verification, corrected group/selection/submit defects, added live RHF-to-renderer data conversion, desktop sticky preview, mobile Edit/Preview tabs, A4 scaling, and live university/template switching.
+
+Files changed: `lib/live-preview-data.ts`, `app/create/cover-editor.tsx`, `lib/cover-information.ts`, `tests/cover-information.test.ts`, `PROJECT_STATUS.md`, and `reports/TASK-09-IMPLEMENTATION-REPORT.md`.
+
+Tests performed: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check`, live converter tests, and Playwright desktop/mobile/live-update/switching checks.
+
+Known issues: PDF/PNG/print, Supabase submission/storage, and production export remain deferred. Automatic fit for extreme content is not a PDF-level layout engine.
+
+---
+
 ## 8. Known Issues
 
 1. **High:** Supabase project selection, client setup, migrations, RLS, and submission storage remain absent and require explicit owner infrastructure approval.
@@ -364,6 +380,7 @@ Add a new entry after each completed task.
 | 2026-12-17 | Task 06 — Universal Cover Templates | Completed | Six genuine A4 React/CSS renderers, keyed renderer registry, real gallery previews, sample preview routes, tests, and screenshots implemented; Task 07 awaiting owner approval |
 | 2026-12-17 | Task 07 — University-Specific Templates | Completed | Ten UH-designed university-oriented A4 renderers, central university registry, gallery university filtering/search, preview routes, tests, and screenshots implemented; Task 08 awaiting owner approval |
 | 2026-12-17 | Task 08 — Cover Information Editor | Completed | React Hook Form/Zod cover editor, centralized data contract, validation, group-member handling, in-memory completion state, tests, screenshots, and final quality gates implemented; Task 09 awaiting owner approval |
+| 2026-12-17 | Task 09 — Live A4 Preview Engine | Completed | React Hook Form live subscription, shared renderer data conversion, desktop/mobile preview tabs, A4 scaling, university/template live switching, tests, screenshots, and final quality gates implemented; Task 10 awaiting owner approval |
 
 Keep historical entries. Do not overwrite previous session records.
 

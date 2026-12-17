@@ -4,8 +4,10 @@ import {
   coverInformationSchema,
   isTemplateCompatible,
   normalizeCoverInformation,
+  toCoverTemplateData,
 } from "../lib/cover-information.ts";
 import { findTemplateById } from "../lib/templates.ts";
+import { toLivePreviewData } from "../lib/live-preview-data.ts";
 
 function validInformation() {
   return {
@@ -117,6 +119,80 @@ test("disabling group mode excludes stale group members", () => {
     groupMembers: [{ memberId: "m1", name: "Stale Member", studentId: "001", representative: true }],
   });
   assert.deepEqual(normalizeCoverInformation(parsed).groupMembers, []);
+});
+
+test("completed information converts directly to renderer data", () => {
+  const parsed = coverInformationSchema.parse({
+    ...validInformation(),
+    groupSubmission: true,
+    groupMembers: [{ memberId: "m1", name: "Member One", studentId: "000001", representative: true }],
+  });
+  const data = toCoverTemplateData(parsed);
+
+  assert.equal(data.universityName, "East West University");
+  assert.equal(data.universityAcronym, "EWU");
+  assert.equal(data.title, parsed.coverTitle);
+  assert.equal(data.studentId, "000123");
+  assert.equal(data.groupMembers?.length, 1);
+  assert.equal(data.groupMembers?.[0].representative, true);
+});
+
+test("hidden group data is excluded from renderer data", () => {
+  const parsed = coverInformationSchema.parse({
+    ...validInformation(),
+    groupSubmission: false,
+    groupMembers: [{ memberId: "m1", name: "Stale Member", studentId: "000001", representative: true }],
+  });
+  const data = toCoverTemplateData(normalizeCoverInformation(parsed));
+  assert.equal(data.groupMembers, undefined);
+});
+
+test("live preview uses useful placeholders for incomplete values", () => {
+  const data = toLivePreviewData({
+    universityId: "ewu",
+    universityName: "East West University",
+    universityAcronym: "EWU",
+    templateId: "uh-classic",
+    department: "",
+    category: "Assignment",
+    coverTitle: "",
+    courseTitle: "",
+    studentName: "",
+    studentId: "",
+    instructorName: "",
+    submissionDate: "",
+    groupSubmission: false,
+    groupMembers: [],
+  }, "East West University", "EWU");
+
+  assert.equal(data.title, "Assignment Title");
+  assert.equal(data.studentName, "Student Name");
+  assert.equal(data.groupMembers, undefined);
+});
+
+test("live preview preserves representative and group member values", () => {
+  const data = toLivePreviewData({
+    universityId: "ewu",
+    universityName: "East West University",
+    templateId: "uh-group",
+    department: "CSE",
+    category: "Assignment",
+    coverTitle: "Group Project",
+    courseTitle: "Database Systems",
+    studentName: "",
+    studentId: "",
+    instructorName: "",
+    submissionDate: "2026-12-17",
+    groupSubmission: true,
+    groupMembers: [
+      { memberId: "m1", name: "Member One", studentId: "001", representative: true },
+      { memberId: "m2", name: "Member Two", studentId: "002", representative: false },
+    ],
+  }, "East West University", "EWU");
+
+  assert.equal(data.groupMembers?.length, 2);
+  assert.equal(data.groupMembers?.[0].representative, true);
+  assert.equal(data.groupMembers?.[1].representative, false);
 });
 
 test("Universal and compatible university-specific templates validate", () => {

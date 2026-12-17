@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { academicCategories, findTemplateById, type CoverTemplate } from "./templates.ts";
 import { universities } from "./universities.ts";
+import type { CoverTemplateData } from "./cover-template-types.ts";
 
 export const coverGroupMemberSchema = z.object({
   memberId: z.string().min(1),
@@ -106,4 +107,67 @@ export function isTemplateCompatible(template: CoverTemplate | undefined, univer
 export function normalizeCoverInformation(data: CoverInformation): CoverInformation {
   if (data.groupSubmission) return data;
   return { ...data, groupMembers: [] };
+}
+
+export function toCoverTemplateData(data: CoverInformation): CoverTemplateData {
+  const university = universities.find((item) => item.id === data.universityId);
+  const universityName = data.universityId === "other"
+    ? data.universityName
+    : university?.name ?? data.universityName;
+
+  return {
+    universityName,
+    universityAcronym: university?.shortName ?? data.universityAcronym,
+    department: data.department || undefined,
+    academicCategory: data.category,
+    title: data.coverTitle,
+    courseTitle: data.courseTitle,
+    courseCode: data.courseCode || undefined,
+    semester: data.semester || undefined,
+    section: data.section || undefined,
+    studentName: data.studentName,
+    studentId: data.studentId,
+    instructorName: data.instructorName,
+    instructorDesignation: data.instructorDesignation || undefined,
+    submissionDate: data.submissionDate,
+    additionalInformation: data.additionalInformation || undefined,
+    groupMembers: data.groupSubmission
+      ? data.groupMembers.map((member) => ({
+          name: member.name,
+          studentId: member.studentId,
+          representative: member.representative,
+        }))
+      : undefined,
+  };
+}
+
+export function incompleteCoverTemplateData(
+  data: CoverInformationInput,
+  selectionUniversityName = "",
+  selectionUniversityAcronym = "",
+): CoverTemplateData {
+  return {
+    universityName: data.universityName || selectionUniversityName || "Your University",
+    universityAcronym: data.universityAcronym || selectionUniversityAcronym || undefined,
+    department: data.department || undefined,
+    academicCategory: data.category ?? "Assignment",
+    title: data.coverTitle || "Assignment Title",
+    courseTitle: data.courseTitle || "Course Title",
+    courseCode: data.courseCode || undefined,
+    semester: data.semester || undefined,
+    section: data.section || undefined,
+    studentName: data.studentName || "Student Name",
+    studentId: data.studentId || "Student ID",
+    instructorName: data.instructorName || "Instructor Name",
+    instructorDesignation: data.instructorDesignation || undefined,
+    submissionDate: data.submissionDate || "",
+    additionalInformation: data.additionalInformation || undefined,
+    groupMembers: data.groupSubmission
+      ? (data.groupMembers ?? []).map((member) => ({
+          name: member.name || "Member Name",
+          studentId: member.studentId || "Student ID",
+          representative: member.representative,
+        }))
+      : undefined,
+  };
 }
