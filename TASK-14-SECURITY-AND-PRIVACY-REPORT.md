@@ -38,7 +38,7 @@
 
 The `/create` save flow now presents a versioned notice covering collection, purpose, Supabase storage, administrator access, no final retention approval, deletion/correction request process, and no claimed third-party sharing. Consent remains unchecked. The API requires explicit consent and current policy version.
 
-Prepared migration `supabase/migrations/202612170003_task14_privacy_consent.sql` adds consent timestamp/policy columns. It is not applied and does not claim existing RPC storage. Existing RPC must be extended and tested locally before consent persistence can be claimed.
+Prepared migrations `202612170003_task14_privacy_consent.sql` and `202612170004_task14_consent_rpc.sql` add consent timestamp/policy columns and replace the submission RPC. The RPC receives validated consent and policy-version arguments, rejects missing consent or unsupported versions, and generates `consent_at` with `now()` in the database. The API is updated to pass these arguments and include consent/version in the idempotency payload hash. The migrations are not applied; live RPC storage remains unverified.
 
 ## 3. Data Minimization and Retention
 

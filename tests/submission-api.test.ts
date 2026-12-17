@@ -35,6 +35,12 @@ test("current privacy policy version is required", () => {
   assert.equal(submissionRequestSchema.safeParse(wrongVersion).success, false);
 });
 
+test("privacy policy version is required", () => {
+  const withoutVersion = { ...individual } as Partial<typeof individual>;
+  delete withoutVersion.privacyPolicyVersion;
+  assert.equal(submissionRequestSchema.safeParse(withoutVersion).success, false);
+});
+
 test("consent is required", () => {
   const withoutConsent = { ...individual } as Partial<typeof individual>;
   delete withoutConsent.consent;
@@ -73,4 +79,12 @@ test("payload hash is canonical and stable for idempotency", () => {
   const c = createSubmissionPayloadHash({ b: 3, a: { z: 1, y: 2 } });
   assert.equal(a, b);
   assert.notEqual(a, c);
+});
+
+test("consent and policy version participate in idempotency payload", () => {
+  const accepted = createSubmissionPayloadHash({ consent: true, privacyPolicyVersion: "2026-12-17-v1", coverTitle: "Test" });
+  const retry = createSubmissionPayloadHash({ privacyPolicyVersion: "2026-12-17-v1", coverTitle: "Test", consent: true });
+  const changedPolicy = createSubmissionPayloadHash({ consent: true, privacyPolicyVersion: "other", coverTitle: "Test" });
+  assert.equal(accepted, retry);
+  assert.notEqual(accepted, changedPolicy);
 });

@@ -29,8 +29,11 @@ export async function POST(request: Request) {
   const coverPayload = Object.fromEntries(
     Object.entries(parsed.data).filter(([key]) => key !== "consent" && key !== "privacyPolicyVersion" && key !== "idempotencyKey"),
   ) as Record<string, unknown>;
+  const hashPayload = Object.fromEntries(
+    Object.entries(parsed.data).filter(([key]) => key !== "idempotencyKey"),
+  ) as Record<string, unknown>;
   const requestedKey = parsed.data.idempotencyKey;
-  const payloadHash = createSubmissionPayloadHash(coverPayload);
+  const payloadHash = createSubmissionPayloadHash(hashPayload);
 
   let supabase;
   try {
@@ -47,11 +50,19 @@ export async function POST(request: Request) {
     p_payload: coverPayload,
     p_idempotency_key: idempotencyKey,
     p_payload_hash: payloadHash,
+    p_consent: parsed.data.consent,
+    p_privacy_policy_version: parsed.data.privacyPolicyVersion,
   });
 
   if (error) {
     if (error.message.includes("IDEMPOTENCY_KEY_CONFLICT")) {
       return Response.json({ success: false, message: "The idempotency key was reused for different information." }, { status: 409 });
+    }
+    if (error.message.includes("CONSENT_REQUIRED")) {
+      return Response.json({ success: false, message: "Consent is required before submission." }, { status: 400 });
+    }
+    if (error.message.includes("UNSUPPORTED_PRIVACY_POLICY_VERSION")) {
+      return Response.json({ success: false, message: "The privacy notice version is not supported." }, { status: 400 });
     }
     if (error.message.includes("INVALID_CATEGORY") || error.message.includes("INVALID_TEMPLATE")) {
       return Response.json({ success: false, message: "A selected template or category is invalid." }, { status: 400 });
