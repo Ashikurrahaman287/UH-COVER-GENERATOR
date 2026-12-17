@@ -1,6 +1,7 @@
 ﻿export type UniversityType = "public" | "private" | "international";
 export type UniversityCategory = "public" | "private" | "international";
-export type UniversityStatus = "active" | "coming-soon";
+export type UniversityStatus = "active" | "coming-soon" | "unclear";
+export type UniversityListingStatus = "listed" | "restricted" | "programmes-not-started" | "closed" | "suspended" | "unclear";
 export type UniversityTemplateStatus = "available" | "coming-soon";
 export type UniversityOptionKind = "university" | "universal" | "other";
 export type University = {
@@ -16,6 +17,7 @@ export type University = {
   sourceUrl: string;
   verifiedAt: string;
   status: UniversityStatus;
+  listingStatus?: UniversityListingStatus;
   templateStatus: UniversityTemplateStatus;
   aliases: string[];
   displayOrder: number;
@@ -573,4 +575,10 @@ export function getUniversityById(id: string): University | undefined { return u
 
 export function getUniversitiesByCategory(category: UniversityCategory): University[] {
   return universities.filter((university) => university.kind === "university" && university.category === category);
+}
+
+export function getUniversityListingStatus(university: University): UniversityListingStatus {
+  return university.kind === "university"
+    ? (university.listingStatus ?? "unclear")
+    : "listed";
 }

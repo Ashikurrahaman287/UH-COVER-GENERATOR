@@ -13,6 +13,7 @@ import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import {
   searchUniversities,
+  getUniversityListingStatus,
   type University,
   universities,
 } from "@/lib/universities";
@@ -188,6 +189,11 @@ export function UniversityDirectory() {
                             ? "Specialized template coming soon"
                             : "Template available"}
                         </span>
+                        {university.kind === "university" ? (
+                          <span className="mt-2 text-[11px] font-semibold text-muted">
+                            UGC listing status: {getUniversityListingStatus(university)} — not individually verified
+                          </span>
+                        ) : null}
                       </label>
                     );
                   })}

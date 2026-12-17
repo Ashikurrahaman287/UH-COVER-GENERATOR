@@ -17,8 +17,8 @@
 | Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
 | Completed Tasks | 11 |
-| Current Task | Task 14.6 — Complete Bangladesh University Directory from UGC |
-| Next Development Task | Task 15 — Complete Testing and Quality Assurance (not started) |
+| Current Task | Task 15 — Complete Testing and Quality Assurance |
+| Next Development Task | Task 16 — Production Preparation (not started) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
 | Database | Supabase PostgreSQL |
@@ -63,7 +63,7 @@ Do not count a drafted document as a completed application development task.
 
 - [ ] Task 13 — Submission Management, Search and Filters (implemented locally; live credentials pending)
 - [ ] Task 14 — Privacy, Security and Data Protection (local audit/hardening complete; live verification pending)
-- [ ] Task 15 — Complete Testing and Quality Assurance (local QA complete; live/browser blockers remain)
+- [ ] Task 15 — Complete Testing and Quality Assurance (local QA complete; live Supabase/OTP blockers remain)
 
 ---
 
@@ -417,6 +417,8 @@ Add a new entry after each completed task.
 | 2026-12-17 | Task 10 — PDF, PNG & Print Export | Completed | Local DOM raster/PDF/print export controls, A4 2480x3508 PNG output, one-page A4 PDF output, validation, filenames, privacy checks, tests, browser evidence, and quality gates implemented; Task 11 not started |
 | 2026-12-17 | Task 11 — Supabase Backend & Database | Implemented; live verification pending | Server-only Supabase integration, migration/RPC, POST submission API, consent UI, idempotency, RLS baseline, tests, and honest missing-configuration behavior implemented; project credentials required for live insert verification |
 | 2026-12-17 | Task 12 — Admin OTP Login Portal and Admin Dashboard | Implementation complete; live verification pending | Three-admin allowlist, Supabase Email OTP routes/UI, SSR session utilities, protected dashboard/details, admin RLS migration, tests, and configuration-state handling implemented; live project credentials/accounts required |
+| 2026-12-17 | Task 14.6 — Complete UGC University Directory | Completed | 181 UGC university records integrated, category/filter behavior corrected, listing status marked unclear, and desktop/mobile browser captures added |
+| 2026-12-17 | Task 15 — Complete Testing and Quality Assurance | Local QA complete; live blockers remain | 96 tests pass, typecheck/build/diff pass, lint has 2 existing `<img>` warnings, local browser evidence captured, UGC migration and professional-theme migration gaps fixed; live Supabase/OTP, persistent rate limiting and owner policy decisions remain unverified |
 | 2026-12-17 | Task 14.6 — Complete UGC University Directory | Completed | 181 UGC university records organized by public/private/international category, stable IDs preserved, Universal/Other behavior corrected, directory tests passed, and desktop/mobile screenshots captured |
 
 Keep historical entries. Do not overwrite previous session records.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   getUniversityById,
+  getUniversityListingStatus,
   normalizeUniversitySearch,
   searchUniversities,
   universities,
@@ -72,4 +73,9 @@ test("directory matches UGC category totals and has no duplicate names", () => {
 test("returns Universal and Other options", () => {
   assert.equal(getUniversityById("universal")?.kind, "universal");
   assert.equal(getUniversityById("other")?.kind, "other");
+});
+
+test("UGC records explicitly default to unclear listing status", () => {
+  const records = universities.filter((university) => university.kind === "university");
+  assert.equal(records.every((university) => getUniversityListingStatus(university) === "unclear"), true);
 });

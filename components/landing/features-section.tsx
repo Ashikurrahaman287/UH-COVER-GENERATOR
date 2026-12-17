@@ -4,11 +4,11 @@ import { SectionHeading } from "@/components/ui/section-heading";
 
 const features = [
   { icon: BookOpenCheck, title: "Multiple Academic Formats", text: "Designed for assignments, lab reports, term papers, research papers, project reports, presentations, case studies, and more." },
-  { icon: Building2, title: "University-Oriented Templates", text: "Universal templates will lead the experience, with institution-specific templates added progressively when verified." },
-  { icon: Eye, title: "Live Document Preview", text: "A planned A4 preview will show your information as you prepare the cover page." },
-  { icon: FileDown, title: "PDF and PNG Export", text: "PDF and PNG download options are planned for a later implementation phase." },
-  { icon: Languages, title: "Bangla and English Support", text: "The product direction includes dependable Unicode text support for both languages." },
-  { icon: Users, title: "Group Assignment Support", text: "The planned workflow includes a representative student and additional group members." },
+  { icon: Building2, title: "University-Oriented Templates", text: "Universal templates lead the experience, with 10 clearly identified UH-designed institution-specific templates." },
+  { icon: Eye, title: "Live Document Preview", text: "Review a real-time A4 portrait preview while preparing the cover page." },
+  { icon: FileDown, title: "PDF and PNG Export", text: "Download PDF or high-resolution PNG output after providing explicit consent." },
+  { icon: Languages, title: "Bangla and English Support", text: "Support Unicode text in both Bangla and English content." },
+  { icon: Users, title: "Group Assignment Support", text: "Choose one representative and add up to 10 group members." },
   { icon: Workflow, title: "Simple Workflow", text: "The experience is designed to reduce formatting work and keep cover creation straightforward." },
   { icon: UserRoundCheck, title: "No Student Account Required", text: "Students will not need registration, passwords, or an account to use the generator." },
 ];

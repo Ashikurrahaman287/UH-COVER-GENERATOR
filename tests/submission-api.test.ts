@@ -63,6 +63,17 @@ test("valid group submission includes representative", () => {
   assert.equal(result.success, true);
 });
 
+test("four additional professional Universal themes pass submission validation", () => {
+  for (const templateId of [
+    "uh-executive-academic",
+    "uh-minimal-editorial",
+    "uh-corporate-research",
+    "uh-modern-engineering",
+  ]) {
+    assert.equal(submissionRequestSchema.safeParse({ ...individual, templateId }).success, true);
+  }
+});
+
 test("invalid template and university references are rejected", () => {
   assert.equal(submissionRequestSchema.safeParse({ ...individual, templateId: "missing" }).success, false);
   assert.equal(submissionRequestSchema.safeParse({ ...individual, universityId: "missing" }).success, false);

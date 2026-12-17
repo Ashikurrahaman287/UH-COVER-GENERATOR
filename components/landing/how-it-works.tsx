@@ -5,7 +5,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 const steps = [
   { number: "01", icon: Building2, title: "Choose Your University", text: "Select your university or choose a universal academic template." },
   { number: "02", icon: ClipboardPenLine, title: "Enter Your Information", text: "Provide academic details, including course, student, instructor, and submission information." },
-  { number: "03", icon: Eye, title: "Generate Your Cover", text: "Preview the planned document and use the export options introduced in later product releases." },
+  { number: "03", icon: Eye, title: "Generate Your Cover", text: "Review the live A4 preview, provide consent, and export PDF or PNG." },
 ];
 
 export function HowItWorks() {
