@@ -85,9 +85,74 @@ The admin login rendered and desktop/mobile login screenshots were captured with
 - Configure Email OTP and test inbox delivery.
 - Verify sessions, RLS policies, dashboard queries, and logout in a normal browser.
 
-## 13. Known Limitations
+## 13. Security Review Findings and Fixes
 
-- Live OTP and database access remain pending external project configuration.
-- Dashboard category names may require reference joins/policies and should be verified against actual PostgREST relationships.
+### RLS
+
+- Task 11 migration enables RLS on submissions, group members, and reference tables and contains no public SELECT policies in the reviewed migrations.
+- Task 12 policies are authenticated-only and restricted to the three normalized administrator emails.
+- JWT email expressions were changed from `lower(...)` to `btrim(lower(...))` so application and database normalization are consistent.
+- Group-member reads additionally require an existing submission row; the submitted parent submission policy also applies.
+
+### Route authorization
+
+- Dashboard and submission-details server pages independently call `requireAdminSession()`, which verifies Supabase `getUser()` and the centralized allowlist.
+- Logout independently requires an authenticated allowlisted session before `signOut()`.
+- OTP request checks the allowlist before calling Supabase and uses `shouldCreateUser: false`.
+- OTP verification checks the allowlist before Supabase verification and rechecks the authenticated user's email after verification.
+- The proxy refreshes Auth cookies but protected pages/routes remain independently authoritative; no page relies only on proxy middleware.
+
+### OTP and unauthorized access
+
+- Arbitrary new users are not requested through the admin OTP route (`shouldCreateUser: false`).
+- Supabase Auth/identity and project provisioning still require live verification: accounts for the three identities must already exist.
+- An unauthorized authenticated user is denied by the centralized session check and dashboard/details authorization.
+
+### Student directory
+
+- Directory aggregation is isolated in `lib/admin/directory.ts` and tested.
+- Individual and group submissions are represented; group-member rows are included for group submissions.
+- Duplicate parent/member rows do not count the same submission twice.
+- Records are kept separate across universities and exact student identifiers.
+- Name variants on one key and the same name under multiple identifiers are surfaced as ambiguity instead of silently merging.
+- The dashboard server fetches up to 5,000 submissions and 50,000 member rows for directory aggregation; larger datasets require database-side aggregation/pagination and remain a live scalability limitation.
+
+### Public reads
+
+- No public (`anon`) SELECT policy for submissions or group members is present in the reviewed migrations.
+- Public SELECT remains prevented by RLS and the absence of public policies. Live policy behavior still requires a Supabase project for verification.
+
+## 14. Files Changed During Security Review
+
+- `supabase/migrations/202612170002_task12_admin_rls.sql`
+- `lib/admin/session.ts`
+- `lib/admin/directory.ts`
+- `tests/admin-directory.test.ts`
+- `app/api/admin/auth/logout/route.ts`
+- `app/ashik-loves-jannat/dashboard/page.tsx`
+- `app/ashik-loves-jannat/dashboard/submissions/[id]/page.tsx`
+- `TASK-12-IMPLEMENTATION-REPORT.md`
+
+## 15. Review Test and Gate Results
+
+- `npm run typecheck`: passed.
+- `npm test`: passed, 68 tests.
+- `npm run lint`: passed with 0 errors and 9 existing template `<img>` warnings.
+- `npm run build`: passed.
+- `git diff --check`: passed.
+- New directory tests cover duplicate submissions, cross-university identifiers, group members, inconsistent identifiers/names, and missing identifiers.
+
+## 16. Remaining Live Supabase Verification
+
+- Apply Task 11 and Task 12 migrations only to an explicitly selected non-production project.
+- Provision and test the three allowlisted identities in Supabase Auth.
+- Configure and verify default Email OTP delivery and `shouldCreateUser: false` behavior.
+- Verify signed JWT `email` claims, RLS for all three admins and unauthorized/anon users, RPC/public insert separation, logout/session invalidation, and actual dashboard/detail queries.
+- Verify directory behavior against representative real schema data and add database-side aggregation if datasets exceed the reviewed fetch limits.
+
+## 17. Known Limitations
+
+- Live OTP, JWT claim, RLS, and database access remain pending external project configuration and were not claimed as verified.
+- No migrations were applied to any project.
 - Task 12 read-only scope is implemented; editing/deletion/bulk export are not implemented.
 - Task 13 and Task 14 were not started.

@@ -1,15 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { isAuthorizedAdminEmail, normalizeAdminEmail } from "@/lib/admin/allowlist";
+import { requireAdminSession } from "@/lib/admin/session";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/auth";
 
 export default async function SubmissionDetailsPage({ params }: { params: Promise<{ id: string }> }) {
   let supabase;
   try { supabase = await createSupabaseAuthServerClient(); }
   catch { redirect("/ashik-loves-jannat/?config=missing"); }
-  const { data: { user } } = await supabase.auth.getUser();
-  const email = normalizeAdminEmail(user?.email ?? "");
-  if (!user || !isAuthorizedAdminEmail(email)) redirect("/ashik-loves-jannat/");
+  if (!(await requireAdminSession(supabase))) redirect("/ashik-loves-jannat/");
 
   const { id } = await params;
   const { data: submission, error } = await supabase.from("cover_submissions").select("*").eq("id", id).maybeSingle();
