@@ -20,12 +20,18 @@ import {
 export function UniversityDirectory() {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<"all" | "public" | "private" | "international">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [otherName, setOtherName] = useState("");
   const [otherError, setOtherError] = useState("");
   const [statusMessage, setStatusMessage] = useState("");
 
-  const results = useMemo(() => searchUniversities(query), [query]);
+  const results = useMemo(() => {
+    const searched = searchUniversities(query);
+    if (category === "all") return searched;
+    return searched.filter((university) => university.kind !== "university" || university.category === category);
+  }, [query, category]);
+  const priorityIds = ["ewu", "bracu", "nsu", "aiub", "iub", "uiu", "du", "bup", "ju", "jnu"];
 
   function selectUniversity(university: University) {
     setSelectedId(university.id);
@@ -106,6 +112,30 @@ export function UniversityDirectory() {
               />
             </div>
 
+            <div className="mt-4 flex flex-wrap gap-2" aria-label="University category filters">
+              {([
+                ["all", "All Universities"],
+                ["public", "Public Universities"],
+                ["private", "Private Universities"],
+                ["international", "International Universities"],
+              ] as const).map(([value, label]) => (
+                <button key={value} type="button" onClick={() => setCategory(value)} aria-pressed={category === value} className={`min-h-10 rounded-md border px-3 text-sm font-semibold ${category === value ? "border-primary bg-primary text-white" : "border-border bg-white text-primary"}`}>{label}</button>
+              ))}
+            </div>
+
+            {category === "all" && !query.trim() ? (
+              <div className="mt-6 rounded-lg border border-border bg-background p-4">
+                <p className="text-sm font-semibold text-main">Priority Universities</p>
+                <p className="mt-1 text-xs text-muted">Priority display only; no official endorsement is implied.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {priorityIds.map((id) => {
+                    const university = universities.find((item) => item.id === id);
+                    return university ? <button key={id} type="button" onClick={() => { setQuery(university.name); setCategory("all"); }} className="rounded-md border border-border bg-white px-3 py-2 text-xs font-semibold text-primary">{university.shortName ?? university.name}</button> : null;
+                  })}
+                </div>
+              </div>
+            ) : null}
+
             {selectedId ? (
               <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-primary" role="status">
                 <Check className="size-4" aria-hidden="true" />
@@ -145,7 +175,7 @@ export function UniversityDirectory() {
                         <span className="mt-3 pr-7 text-sm font-semibold text-main">{university.name}</span>
                         {university.kind === "university" ? (
                           <span className="mt-1 text-xs text-muted">
-                            {university.shortName} · {university.type === "public" ? "Public university" : "Private university"}
+                            {university.shortName ? `${university.shortName} · ` : ""}{university.category === "public" ? "Public university" : university.category === "private" ? "Private university" : university.category === "international" ? "International university" : "University"}
                           </span>
                         ) : (
                           <span className="mt-1 text-xs text-muted">

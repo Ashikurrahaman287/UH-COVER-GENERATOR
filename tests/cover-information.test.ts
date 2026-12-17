@@ -179,7 +179,7 @@ test("live preview and completion use the same converter for real values", () =>
   });
   const university = universities.find((item) => item.id === parsed.universityId)!;
   const completed = toCoverTemplateData(parsed);
-  const live = toLivePreviewData(parsed, university.name, university.shortName);
+  const live = toLivePreviewData(parsed, university.name, university.shortName ?? "");
 
   assert.deepEqual(live, completed);
 });

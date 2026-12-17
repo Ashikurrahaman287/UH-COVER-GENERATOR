@@ -160,7 +160,7 @@ export function TemplateGallery() {
                 >
                   <option value="All">All universities</option>
                   {universities.filter((university) => university.kind === "university").map((university) => (
-                    <option key={university.id} value={university.id}>{university.shortName} · {university.name}</option>
+                    <option key={university.id} value={university.id}>{university.shortName ? `${university.shortName} · ` : ""}{university.name}</option>
                   ))}
                 </select>
               </div>
