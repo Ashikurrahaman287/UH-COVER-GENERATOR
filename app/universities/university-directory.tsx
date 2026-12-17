@@ -28,8 +28,9 @@ export function UniversityDirectory() {
 
   const results = useMemo(() => {
     const searched = searchUniversities(query);
-    if (category === "all") return searched;
-    return searched.filter((university) => university.kind !== "university" || university.category === category);
+    const universityResults = searched.filter((university) => university.kind === "university");
+    if (category === "all") return universityResults;
+    return universityResults.filter((university) => university.category === category);
   }, [query, category]);
   const priorityIds = ["ewu", "bracu", "nsu", "aiub", "iub", "uiu", "du", "bup", "ju", "jnu"];
 
@@ -201,6 +202,43 @@ export function UniversityDirectory() {
                 </p>
               </div>
             )}
+
+            {searchUniversities(query).some((university) => university.kind === "universal" || university.kind === "other") ? (
+              <fieldset className="mt-6">
+                <legend className="text-sm font-semibold text-main">General options</legend>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {universities.filter((university) => university.kind === "universal" || university.kind === "other").map((option) => {
+                    const selected = selectedId === option.id;
+                    const Icon = option.kind === "universal" ? Globe2 : UniversityIcon;
+                    return (
+                      <label
+                        key={option.id}
+                        className={`relative flex min-h-28 cursor-pointer flex-col rounded-lg border p-4 transition-colors focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 ${selected ? "border-primary bg-[#edf5fc]" : "border-border bg-white hover:border-secondary"}`}
+                      >
+                        <input
+                          type="radio"
+                          name="university"
+                          value={option.id}
+                          checked={selected}
+                          onChange={() => selectUniversity(option)}
+                          className="absolute right-4 top-4 size-4 accent-primary"
+                        />
+                        <span className="grid size-10 place-items-center rounded-md bg-background text-primary">
+                          <Icon className="size-5" aria-hidden="true" />
+                        </span>
+                        <span className="mt-3 pr-7 text-sm font-semibold text-main">{option.name}</span>
+                        <span className="mt-1 text-xs text-muted">
+                          {option.kind === "universal" ? "Use UH-designed Universal templates" : "Enter an institution name not listed above"}
+                        </span>
+                        <span className="mt-3 inline-flex self-start rounded-full border border-border bg-surface px-2 py-1 text-[11px] font-semibold text-muted">
+                          Universal templates available
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ) : null}
 
             {selectedId === "other" ? (
               <div className="mt-6 max-w-xl">

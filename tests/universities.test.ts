@@ -53,11 +53,20 @@ test("defined university website fields use HTTPS URLs", () => {
   const universitiesWithWebsite = universities.filter(
     (university) => university.kind === "university" && university.website,
   );
-
-  assert.equal(universitiesWithWebsite.length, 8);
   for (const university of universitiesWithWebsite) {
     assert.equal(new URL(university.website!).protocol, "https:");
+    assert.equal(university.website!.includes(","), false);
   }
+});
+
+test("directory matches UGC category totals and has no duplicate names", () => {
+  const universityRecords = universities.filter((university) => university.kind === "university");
+  assert.equal(universityRecords.filter((university) => university.category === "public").length, 61);
+  assert.equal(universityRecords.filter((university) => university.category === "private").length, 117);
+  assert.equal(universityRecords.filter((university) => university.category === "international").length, 3);
+  assert.equal(universityRecords.length, 181);
+  const normalizedNames = universityRecords.map((university) => university.name.trim().toLowerCase());
+  assert.equal(new Set(normalizedNames).size, normalizedNames.length);
 });
 
 test("returns Universal and Other options", () => {

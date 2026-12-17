@@ -1,7 +1,7 @@
 # Bangladesh University Directory
 
 **Project:** UH Cover Studio
-**Status:** Task 04 implementation specification
+**Status:** Task 04 implementation specification, expanded for Task 14.6
 
 ## 1. Purpose
 

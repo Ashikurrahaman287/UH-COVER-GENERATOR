@@ -331,7 +331,7 @@ export const universities: University[] = [
     id: "ugc-private-bangladesh-university-of-business-technology-bubt", name: "Bangladesh University of Business & Technology (BUBT)", kind: "university", category: "private", type: "private", website: "https://www.bubt.edu.bd", officialWebsite: "https://www.bubt.edu.bd", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 103,
   },
   {
-    id: "ugc-private-presidency-university", name: "Presidency University", kind: "university", category: "private", type: "private", website: "https://www.presidency.edu.bd,www.pu.edu.bd", officialWebsite: "https://www.presidency.edu.bd,www.pu.edu.bd", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 104,
+    id: "ugc-private-presidency-university", name: "Presidency University", kind: "university", category: "private", type: "private", website: undefined, officialWebsite: undefined, location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 104,
   },
   {
     id: "ugc-private-university-of-information-technology-sciences", name: "University of Information Technology & Sciences", kind: "university", category: "private", type: "private", website: "https://www.uits.edu.bd", officialWebsite: "https://www.uits.edu.bd", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 105,
@@ -511,7 +511,7 @@ export const universities: University[] = [
     id: "ugc-private-university-of-skill-enrichment-and-technology", name: "University of Skill Enrichment and Technology", kind: "university", category: "private", type: "private", website: "https://www.uset.ac.bd", officialWebsite: "https://www.uset.ac.bd", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 163,
   },
   {
-    id: "ugc-private-microland-university-of-science-and-technology", name: "Microland University of Science and Technology", kind: "university", category: "private", type: "private", website: "https://.", officialWebsite: "https://.", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 164,
+    id: "ugc-private-microland-university-of-science-and-technology", name: "Microland University of Science and Technology", kind: "university", category: "private", type: "private", website: undefined, officialWebsite: undefined, location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 164,
   },
   {
     id: "ugc-private-r-t-m-al-kabir-technical-university", name: "R.T.M Al-Kabir Technical University", kind: "university", category: "private", type: "private", website: "https://www.rtm-aktu.edu.bd", officialWebsite: "https://www.rtm-aktu.edu.bd", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 165,
@@ -535,7 +535,7 @@ export const universities: University[] = [
     id: "ugc-private-lalon-university-of-science-and-arts", name: "Lalon University of Science and Arts", kind: "university", category: "private", type: "private", website: "https://lusa.ac.bd", officialWebsite: "https://lusa.ac.bd", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 171,
   },
   {
-    id: "ugc-private-justice-abu-zafar-siddiquie-science-and-technology-university-kustia", name: "Justice Abu Zafar Siddiquie Science and Technology University, Kustia", kind: "university", category: "private", type: "private", website: "https://.", officialWebsite: "https://.", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 172,
+    id: "ugc-private-justice-abu-zafar-siddiquie-science-and-technology-university-kustia", name: "Justice Abu Zafar Siddiquie Science and Technology University, Kustia", kind: "university", category: "private", type: "private", website: undefined, officialWebsite: undefined, location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 172,
   },
   {
     id: "ugc-private-grameen-university", name: "Grameen University", kind: "university", category: "private", type: "private", website: undefined, officialWebsite: undefined, location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 173,
@@ -550,7 +550,7 @@ export const universities: University[] = [
     id: "ugc-private-queens-university", name: "Queens University", kind: "university", category: "private", type: "private", website: undefined, officialWebsite: undefined, location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 176,
   },
   {
-    id: "ugc-private-america-bangladesh-university", name: "America Bangladesh University", kind: "university", category: "private", type: "private", website: "https://.", officialWebsite: "https://.", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 177,
+    id: "ugc-private-america-bangladesh-university", name: "America Bangladesh University", kind: "university", category: "private", type: "private", website: undefined, officialWebsite: undefined, location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 177,
   },
   {
     id: "ugc-private-eco-university-of-science-and-technology-eust", name: "Eco University of Science and Technology (EUST)", kind: "university", category: "private", type: "private", website: undefined, officialWebsite: undefined, location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/private-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 178,
@@ -564,9 +564,13 @@ export const universities: University[] = [
   {
     id: "ugc-international-south-asian-university", name: "South Asian University", kind: "university", category: "international", type: "international", website: "https://www.southasianuniversity.org", officialWebsite: "https://www.southasianuniversity.org", location: undefined, sourceUrl: "http://www.ugc-universities.gov.bd/international-universities", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: [], displayOrder: 181,
   },
-  { id: "universal", name: "Universal", shortName: "UH", kind: "universal", sourceUrl: "", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: ["Universal Template", "General Template", "Any University"], displayOrder: 182 },
-  { id: "other", name: "Other University", shortName: "Other", kind: "other", sourceUrl: "", verifiedAt: "2026-12-17", status: "active", templateStatus: "coming-soon", aliases: ["Other Institution", "Another University", "Not listed"], displayOrder: 183 },
+  { id: "universal", name: "Universal", shortName: "UH", kind: "universal", sourceUrl: "", verifiedAt: "2026-12-17", status: "active", templateStatus: "available", aliases: ["Universal Template", "General Template", "Any University"], displayOrder: 182 },
+  { id: "other", name: "Other University", shortName: "Other", kind: "other", sourceUrl: "", verifiedAt: "2026-12-17", status: "active", templateStatus: "available", aliases: ["Other Institution", "Another University", "Not listed"], displayOrder: 183 },
 ];
 export function normalizeUniversitySearch(value: string): string { return value.trim().toLowerCase().replace(/\s+/g, " "); }
 export function searchUniversities(query: string): University[] { const normalizedQuery = normalizeUniversitySearch(query); if (!normalizedQuery) return universities; return universities.filter((university) => [university.name, university.shortName ?? "", ...university.aliases].map(normalizeUniversitySearch).some((value) => value.includes(normalizedQuery))); }
 export function getUniversityById(id: string): University | undefined { return universities.find((university) => university.id === id); }
+
+export function getUniversitiesByCategory(category: UniversityCategory): University[] {
+  return universities.filter((university) => university.kind === "university" && university.category === category);
+}
