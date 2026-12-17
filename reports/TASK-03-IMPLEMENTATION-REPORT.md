@@ -3,7 +3,7 @@
 **Project:** UH Cover Studio
 **Task:** 03
 **Status:** Completed
-**Completion date:** 2026-12-16
+**Completion date:** 2026-12-17
 
 ## 1. Summary of Implementation
 
@@ -59,13 +59,13 @@ Landing content is modularized under `components/landing/` while the root page i
 
 ## 7. Responsive Results
 
-Browser automation verified equal document scroll and client widths at:
+Browser automation verified no unintended horizontal overflow at:
 
-- 320px
-- 375px
-- 768px
-- 1024px
-- 1440px
+- 320px: `scrollWidth = 305`, `clientWidth = 305`
+- 375px: `scrollWidth = 360`, `clientWidth = 360`
+- 768px: `scrollWidth = 753`, `clientWidth = 753`
+- 1024px: `scrollWidth = 1009`, `clientWidth = 1009`
+- 1440px: `scrollWidth = 1425`, `clientWidth = 1425`
 
 At 375px:
 
@@ -97,7 +97,7 @@ The home page implements:
 
 - Title: `UH Cover Studio | Free Academic Cover Page Generator`
 - Descriptive meta description.
-- Open Graph title and description.
+- Open Graph title, description, locale, and site name.
 - Semantic page heading hierarchy.
 - Descriptive link labels.
 
@@ -119,7 +119,9 @@ No structured data or indexing claim was added.
 | `git diff --check` | Passed; only CRLF/LF working-copy warnings were reported |
 | Local development server | Started successfully and root route loaded |
 | Playwright 320/375/768/1024/1440px checks | Passed; no unintended horizontal overflow detected |
+| Mobile navigation check | Passed; `aria-expanded` changed `false` to `true`, menu became visible, and Escape restored `false` |
 | FAQ keyboard check | Passed; native details opened by keyboard |
+| FAQ interaction check | Passed; the first native details element opened in browser automation |
 | CTA and footer link checks | `/create`, `/templates`, `/universities`, `/privacy`, `/about`, `/contact` were present |
 
 ## 12. Known Issues

@@ -16,6 +16,8 @@ export const metadata: Metadata = {
     title: "UH Cover Studio | Free Academic Cover Page Generator",
     description: "Professional academic cover pages for university students in Bangladesh.",
     type: "website",
+    locale: "en_US",
+    siteName: "UH Cover Studio",
   },
 };
 

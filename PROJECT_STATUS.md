@@ -14,11 +14,11 @@
 |---|---|
 | Project | UH Cover Studio |
 | Organization | Undergraduate Hub |
-| Project Phase | Landing Page |
+| Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
-| Completed Tasks | 3 |
-| Current Task | Task 03 — Landing Page Implementation |
-| Next Development Task | Task 04 — Bangladesh University Directory (awaiting owner approval) |
+| Completed Tasks | 7 |
+| Current Task | Task 07 — University-Specific Templates |
+| Next Development Task | Task 08 — Cover Information Editor (awaiting owner approval) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
 | Database | Supabase PostgreSQL |
@@ -27,7 +27,7 @@
 
 ## 2. Overall Progress
 
-**Current progress: 3 / 14 development tasks completed.**
+**Current progress: 7 / 14 development tasks completed.**
 
 The documentation preparation process is separate from the 14 development tasks.
 
@@ -46,10 +46,10 @@ Do not count a drafted document as a completed application development task.
 
 ### Phase 2 — Core Product Development
 
-- [ ] Task 04 — Bangladesh University Directory
-- [ ] Task 05 — Template Management System
-- [ ] Task 06 — Universal Cover Templates
-- [ ] Task 07 — University-Specific Templates
+- [x] Task 04 — Bangladesh University Directory
+- [x] Task 05 — Template Management System
+- [x] Task 06 — Universal Cover Templates
+- [x] Task 07 — University-Specific Templates
 - [ ] Task 08 — Cover Information Editor
 - [ ] Task 09 — Live A4 Preview Engine
 - [ ] Task 10 — PDF, PNG & Print Export
@@ -88,7 +88,7 @@ Future task documents referenced by older instruction text:
 
 - [x] docs/13-UI-UX-GUIDELINES.md — approved Task 02 UI/UX reference.
 - [ ] docs/07-PRIVACY-AND-SECURITY.md — required for Task 12.
-- [ ] docs/09-UNIVERSITY-DIRECTORY.md — required for Task 04.
+- [x] docs/09-UNIVERSITY-DIRECTORY.md — created for Task 04.
 - [ ] docs/11-TASK-ROADMAP.md — outdated reference; docs/12-IMPLEMENTATION-ROADMAP.md is canonical.
 
 ---
@@ -236,7 +236,7 @@ Known issues: Privacy/Security and University Directory documents remain future 
 
 Status: Completed
 
-Completion date: 2026-12-16
+Completion date: 2026-12-17
 
 Implementation summary: Built the complete responsive landing page with hero, value strip, how-it-works, features, university showcase, template showcase, privacy trust section, keyboard-accessible FAQ accordion, and final CTA. Added page title, description, and Open Graph metadata while reusing the Task 02 shell.
 
@@ -245,6 +245,70 @@ Files changed: `app/page.tsx`, `components/layout/footer.tsx`, `components/landi
 Tests performed: `npm run typecheck`, `npm run lint`, `npm run build`, complete `npm audit`, desktop/mobile Playwright viewport checks, FAQ keyboard interaction, CTA destination checks, footer link checks, and `git diff --check`.
 
 Known issues: `/create`, `/templates`, `/universities`, `/about`, `/privacy`, and `/contact` remain future or intentionally not-found destinations until their roadmap tasks implement them. Export, editor, preview, university search, and database functionality remain deferred.
+
+---
+
+### Task 04 — Bangladesh University Directory
+
+Status: Completed
+
+Completion date: 2026-12-17
+
+Implementation summary: Implemented a centralized typed university directory, responsive `/universities` selection interface, `/create` redirect, stable selection data, search with aliases, Universal and Other University options, Other University validation, unit tests, and desktop/mobile screenshots.
+
+Files changed: `lib/universities.ts`, `app/universities/page.tsx`, `app/universities/university-directory.tsx`, `app/create/page.tsx`, `tests/universities.test.ts`, `docs/09-UNIVERSITY-DIRECTORY.md`, `package.json`, `tsconfig.json`, `PROJECT_STATUS.md`, and `reports/TASK-04-IMPLEMENTATION-REPORT.md`.
+
+Tests performed: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check`, unit tests, and Playwright desktop/mobile/search/selection checks.
+
+Known issues: University-specific templates and the cover editor remain deferred. Directory selections are temporary browser session state and are not persisted in Supabase.
+
+---
+
+### Task 05 — Template Management System
+
+Status: Completed
+
+Completion date: 2026-12-17
+
+Implementation summary: Implemented a centralized typed template registry for all six Universal template entries, pure search/filter utilities, `/templates` gallery with filters and empty states, placeholder previews, selection eligibility rules, and a session handoff contract preserving university selection.
+
+Files changed: `lib/templates.ts`, `app/templates/page.tsx`, `app/templates/template-gallery.tsx`, `tests/templates.test.ts`, `PROJECT_STATUS.md`, `reports/TASK-05-IMPLEMENTATION-REPORT.md`, and two Task 05 screenshot artifacts.
+
+Tests performed: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check`, unit tests, and Playwright desktop/mobile/gallery/filter checks.
+
+Known issues: Actual template renderers were completed in Task 06. University-specific templates, editor, and export functionality remain deferred.
+
+---
+
+### Task 06 — Universal Cover Templates
+
+Status: Completed
+
+Completion date: 2026-12-17
+
+Implementation summary: Implemented six genuine A4 React/CSS Universal cover renderers, a shared cover-data contract, keyed renderer registry, real gallery previews, sample preview routes, long-text and group handling, tests, and screenshots.
+
+Files changed: `lib/cover-template-types.ts`, `lib/template-renderer-ids.ts`, `components/templates/`, `app/templates/[templateId]/page.tsx`, `app/templates/template-gallery.tsx`, `lib/templates.ts`, `app/globals.css`, `tests/cover-templates.test.ts`, `PROJECT_STATUS.md`, and `reports/TASK-06-IMPLEMENTATION-REPORT.md`.
+
+Tests performed: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check`, unit tests, and Playwright gallery/A4 preview checks.
+
+Known issues: Full cover editor, PDF/PNG/print, and Supabase storage remain deferred. No official university template guidelines or permitted logos were verified for Task 07.
+
+---
+
+### Task 07 — University-Specific Templates
+
+Status: Completed
+
+Completion date: 2026-12-17
+
+Implementation summary: Added 10 UH-designed university-oriented A4 renderers, centralized university-template registry, university filtering/search integration, real gallery and sample preview routes, and 10 university screenshot artifacts.
+
+Files changed: `lib/university-template-registry.ts`, `components/templates/university/`, `components/templates/renderer-registry.tsx`, `components/templates/template-preview.tsx`, `app/templates/[templateId]/page.tsx`, `app/templates/template-gallery.tsx`, `lib/templates.ts`, `tests/university-templates.test.ts`, `PROJECT_STATUS.md`, and `reports/TASK-07-IMPLEMENTATION-REPORT.md`.
+
+Tests performed: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check`, registry/render tests, and Playwright gallery/A4 preview checks.
+
+Known issues: Official university formatting guidelines and permitted logos were not verified. All 10 designs are explicitly UH-original and not official institutional templates. Editor, export, and Supabase work remain deferred.
 
 ---
 
@@ -278,7 +342,11 @@ Add a new entry after each completed task.
 | 2026-12-16 | Task 01 — Repository Audit and Project Foundation | Completed | Repository and implementation audit completed; no application files or infrastructure changed; Task 02 awaiting owner approval |
 | 2026-12-16 | Task 01.1 — Repository Initialization and Application Foundation | Completed | Next.js foundation initialized, dependencies and design tokens configured, documentation organized, and type/lint/build/runtime checks passed |
 | 2026-12-16 | Task 02 — UI/UX Design System & Application Shell | Completed | Responsive header/footer, mobile navigation, design tokens, shared components, and root shell implemented and verified; Task 03 awaiting owner approval |
-| 2026-12-16 | Task 03 — Landing Page Implementation | Completed | Complete responsive landing page, native FAQ accordion, SEO metadata, and all required content sections implemented; Task 04 awaiting owner approval |
+| 2026-12-17 | Task 03 — Landing Page Implementation | Completed | Complete responsive landing page, native FAQ accordion, SEO metadata, desktop/mobile screenshots, and all required content sections verified; Task 04 awaiting owner approval |
+| 2026-12-17 | Task 04 — Bangladesh University Directory | Completed | Typed local directory, responsive selection route, search, aliases, Universal/Other options, validation, tests, and screenshots implemented; Task 05 awaiting owner approval |
+| 2026-12-17 | Task 05 — Template Management System | Completed | Central template registry, pure utilities, responsive gallery, coming-soon statuses, selection handoff contract, tests, and screenshots implemented; Task 06 awaiting owner approval |
+| 2026-12-17 | Task 06 — Universal Cover Templates | Completed | Six genuine A4 React/CSS renderers, keyed renderer registry, real gallery previews, sample preview routes, tests, and screenshots implemented; Task 07 awaiting owner approval |
+| 2026-12-17 | Task 07 — University-Specific Templates | Completed | Ten UH-designed university-oriented A4 renderers, central university registry, gallery university filtering/search, preview routes, tests, and screenshots implemented; Task 08 awaiting owner approval |
 
 Keep historical entries. Do not overwrite previous session records.
 

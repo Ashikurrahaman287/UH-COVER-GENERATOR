@@ -1,0 +1,211 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  Building2,
+  Check,
+  Globe2,
+  Search,
+  University as UniversityIcon,
+} from "lucide-react";
+import { Container } from "@/components/layout/container";
+import { Button } from "@/components/ui/button";
+import {
+  searchUniversities,
+  type University,
+  universities,
+} from "@/lib/universities";
+
+export function UniversityDirectory() {
+  const [query, setQuery] = useState("");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [otherName, setOtherName] = useState("");
+  const [otherError, setOtherError] = useState("");
+  const [statusMessage, setStatusMessage] = useState("");
+
+  const results = useMemo(() => searchUniversities(query), [query]);
+
+  function selectUniversity(university: University) {
+    setSelectedId(university.id);
+    setStatusMessage("");
+    if (university.kind !== "other") {
+      setOtherError("");
+    }
+  }
+
+  function continueSelection() {
+    if (!selectedId) {
+      setStatusMessage("Choose a university or an option to continue.");
+      return;
+    }
+
+    const selected = universities.find((university) => university.id === selectedId);
+    if (!selected) {
+      setStatusMessage("Choose a valid university option.");
+      return;
+    }
+
+    if (selected.kind === "other") {
+      const trimmedName = otherName.trim();
+      if (!trimmedName) {
+        setOtherError("Enter your university name.");
+        setStatusMessage("");
+        return;
+      }
+      if (trimmedName.length > 200) {
+        setOtherError("University name must be 200 characters or fewer.");
+        setStatusMessage("");
+        return;
+      }
+
+      window.sessionStorage.setItem("uh-other-university", trimmedName);
+      setOtherError("");
+      setStatusMessage(`Selection saved for this workflow: ${trimmedName}.`);
+      return;
+    }
+
+    window.sessionStorage.setItem("uh-university-selection", selected.id);
+    window.sessionStorage.removeItem("uh-other-university");
+    setStatusMessage(`Selection saved for this workflow: ${selected.name}.`);
+  }
+
+  return (
+    <main className="min-h-[calc(100vh-4rem)] bg-background py-10 sm:py-14">
+      <Container>
+        <div className="mx-auto max-w-5xl">
+          <div className="max-w-2xl">
+            <p className="text-sm font-bold uppercase text-accent">University selection</p>
+            <h1 className="mt-2 text-3xl font-bold leading-tight text-main sm:text-4xl">
+              Choose your university
+            </h1>
+            <p className="mt-4 text-base leading-7 text-muted">
+              Search the initial directory or use the Universal or Other University option.
+              University-specific template status is shown clearly and no official approval is implied.
+            </p>
+          </div>
+
+          <div className="mt-8 rounded-lg border border-border bg-surface p-4 sm:p-6">
+            <label htmlFor="university-search" className="text-sm font-semibold text-main">
+              Search universities
+            </label>
+            <div className="relative mt-2">
+              <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted" aria-hidden="true" />
+              <input
+                id="university-search"
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search name or abbreviation"
+                autoComplete="off"
+                className="h-12 w-full rounded-md border border-border bg-white pl-11 pr-4 text-base text-main outline-none placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+
+            {selectedId ? (
+              <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-primary" role="status">
+                <Check className="size-4" aria-hidden="true" />
+                {universities.find((university) => university.id === selectedId)?.name}
+                {selectedId === "other" && otherName.trim() ? ` — ${otherName.trim()}` : " selected"}
+              </p>
+            ) : null}
+
+            {results.length > 0 ? (
+              <fieldset className="mt-6">
+                <legend className="text-sm font-semibold text-main">Available directory options</legend>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {results.map((university) => {
+                    const selected = selectedId === university.id;
+                    const Icon = university.kind === "university"
+                      ? Building2
+                      : university.kind === "universal"
+                        ? Globe2
+                        : UniversityIcon;
+
+                    return (
+                      <label
+                        key={university.id}
+                        className={`relative flex min-h-32 cursor-pointer flex-col rounded-lg border p-4 transition-colors focus-within:ring-2 focus-within:ring-primary focus-within:ring-offset-2 ${selected ? "border-primary bg-[#edf5fc]" : "border-border bg-white hover:border-secondary"}`}
+                      >
+                        <input
+                          type="radio"
+                          name="university"
+                          value={university.id}
+                          checked={selected}
+                          onChange={() => selectUniversity(university)}
+                          className="absolute right-4 top-4 size-4 accent-primary"
+                        />
+                        <span className="grid size-10 place-items-center rounded-md bg-background text-primary">
+                          <Icon className="size-5" aria-hidden="true" />
+                        </span>
+                        <span className="mt-3 pr-7 text-sm font-semibold text-main">{university.name}</span>
+                        {university.kind === "university" ? (
+                          <span className="mt-1 text-xs text-muted">
+                            {university.shortName} · {university.type === "public" ? "Public university" : "Private university"}
+                          </span>
+                        ) : (
+                          <span className="mt-1 text-xs text-muted">
+                            {university.kind === "universal" ? "General academic cover option" : "Enter a custom institution name"}
+                          </span>
+                        )}
+                        <span className="mt-3 inline-flex self-start rounded-full border border-border bg-surface px-2 py-1 text-[11px] font-semibold text-muted">
+                          {university.templateStatus === "coming-soon"
+                            ? "Specialized template coming soon"
+                            : "Template available"}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            ) : (
+              <div className="mt-6 rounded-lg border border-dashed border-border bg-background px-5 py-10 text-center" role="status">
+                <Search className="mx-auto size-6 text-muted" aria-hidden="true" />
+                <h2 className="mt-3 text-base font-semibold text-main">No universities found</h2>
+                <p className="mt-1 text-sm text-muted">
+                  Try a university name or abbreviation, or choose Other University.
+                </p>
+              </div>
+            )}
+
+            {selectedId === "other" ? (
+              <div className="mt-6 max-w-xl">
+                <label htmlFor="other-university" className="text-sm font-semibold text-main">
+                  University name
+                </label>
+                <input
+                  id="other-university"
+                  type="text"
+                  value={otherName}
+                  maxLength={200}
+                  onChange={(event) => {
+                    setOtherName(event.target.value);
+                    if (otherError) setOtherError("");
+                    setStatusMessage("");
+                  }}
+                  aria-describedby={otherError ? "other-university-error" : undefined}
+                  aria-invalid={otherError ? "true" : undefined}
+                  className="mt-2 h-12 w-full rounded-md border border-border bg-white px-4 text-base text-main outline-none placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  placeholder="Enter your institution"
+                />
+                {otherError ? (
+                  <p id="other-university-error" className="mt-2 text-sm font-medium text-error" role="alert">
+                    {otherError}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+
+            <div className="mt-6 flex flex-col gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <p className="min-h-6 text-sm font-medium text-primary" role="status" aria-live="polite">
+                {statusMessage}
+              </p>
+              <Button type="button" onClick={continueSelection} className="w-full sm:w-auto">
+                Continue
+              </Button>
+            </div>
+          </div>
+        </div>
+      </Container>
+    </main>
+  );
+}

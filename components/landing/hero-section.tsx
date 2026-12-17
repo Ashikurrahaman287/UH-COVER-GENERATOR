@@ -21,7 +21,7 @@ export function HeroSection() {
           </div>
           <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-sm font-medium text-muted">
             <li className="flex items-center gap-2"><Check className="size-4 text-success" aria-hidden="true" />Free to use</li>
-            <li className="flex items-center gap-2"><Check className="size-4 text-success" aria-hidden="true" />A4-ready documents</li>
+            <li className="flex items-center gap-2"><Check className="size-4 text-success" aria-hidden="true" />A4 document format</li>
             <li className="flex items-center gap-2"><Check className="size-4 text-success" aria-hidden="true" />No account required</li>
           </ul>
         </div>

@@ -57,6 +57,39 @@ body {
   color: var(--main-text);
 }
 
+.uh-a4-cover {
+  box-sizing: border-box;
+  font-family: var(--font-geist-sans), "Noto Sans Bengali", Arial, sans-serif;
+  line-height: 1.35;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.uh-a4-cover * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.uh-template-preview-shell {
+  position: relative;
+  overflow: hidden;
+  background: white;
+  box-shadow: 0 8px 24px rgb(23 43 69 / 0.12);
+}
+
+.uh-template-preview-scale {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+@media print {
+  .uh-a4-cover {
+    margin: 0;
+    box-shadow: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
