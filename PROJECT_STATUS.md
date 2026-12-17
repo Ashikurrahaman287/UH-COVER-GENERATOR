@@ -16,9 +16,9 @@
 | Organization | Undergraduate Hub |
 | Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
-| Completed Tasks | 10 |
-| Current Task | Task 10 — PDF, PNG & Print Export |
-| Next Development Task | Task 11 — Supabase Backend & Database (not started) |
+| Completed Tasks | 11 |
+| Current Task | Task 12 — Admin OTP Login Portal and Admin Dashboard |
+| Next Development Task | Task 13 — Complete Testing & Quality Assurance (not started) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
 | Database | Supabase PostgreSQL |
@@ -27,7 +27,7 @@
 
 ## 2. Overall Progress
 
-**Current progress: 10 / 14 development tasks completed.**
+**Current progress: 11 / 14 development tasks completed.**
 
 The documentation preparation process is separate from the 14 development tasks.
 
@@ -56,8 +56,8 @@ Do not count a drafted document as a completed application development task.
 
 ### Phase 3 — Backend & Security
 
-- [ ] Task 11 — Supabase Backend & Database
-- [ ] Task 12 — Privacy, Security & Admin Data Access
+- [ ] Task 11 — Supabase Backend & Database (implementation complete; live credentials pending)
+- [ ] Task 12 — Admin OTP Login Portal and Admin Dashboard (implementation complete; live credentials pending)
 
 ### Phase 4 — Quality Assurance & Launch
 
@@ -398,6 +398,8 @@ Add a new entry after each completed task.
 | 2026-12-17 | Task 08 — Cover Information Editor | Completed | React Hook Form/Zod cover editor, centralized data contract, validation, group-member handling, in-memory completion state, tests, screenshots, and final quality gates implemented; Task 09 awaiting owner approval |
 | 2026-12-17 | Task 09 — Live A4 Preview Engine | Completed | React Hook Form live subscription, shared renderer data conversion, desktop/mobile preview tabs, A4 scaling, university/template live switching, tests, screenshots, and final quality gates implemented; Task 10 awaiting owner approval |
 | 2026-12-17 | Task 10 — PDF, PNG & Print Export | Completed | Local DOM raster/PDF/print export controls, A4 2480x3508 PNG output, one-page A4 PDF output, validation, filenames, privacy checks, tests, browser evidence, and quality gates implemented; Task 11 not started |
+| 2026-12-17 | Task 11 — Supabase Backend & Database | Implemented; live verification pending | Server-only Supabase integration, migration/RPC, POST submission API, consent UI, idempotency, RLS baseline, tests, and honest missing-configuration behavior implemented; project credentials required for live insert verification |
+| 2026-12-17 | Task 12 — Admin OTP Login Portal and Admin Dashboard | Implementation complete; live verification pending | Three-admin allowlist, Supabase Email OTP routes/UI, SSR session utilities, protected dashboard/details, admin RLS migration, tests, and configuration-state handling implemented; live project credentials/accounts required |
 
 Keep historical entries. Do not overwrite previous session records.
 

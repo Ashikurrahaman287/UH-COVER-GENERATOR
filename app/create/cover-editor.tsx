@@ -51,7 +51,11 @@ export function CoverEditor() {
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [exportBusy, setExportBusy] = useState<"pdf" | "png" | "print" | null>(null);
   const [exportMessage, setExportMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [submissionConsent, setSubmissionConsent] = useState(false);
+  const [submissionBusy, setSubmissionBusy] = useState(false);
+  const [submissionMessage, setSubmissionMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
+  const submissionIdempotencyKey = useRef<string | null>(null);
 
 
   const selection = getSelectionDisplay(universityId, currentTemplateId);
@@ -121,6 +125,10 @@ export function CoverEditor() {
   });
 
   const watchedValues = useWatch({ control: form.control });
+  const watchedJson = JSON.stringify(watchedValues);
+  useEffect(() => {
+    submissionIdempotencyKey.current = null;
+  }, [watchedJson]);
   const previewData = toLivePreviewData(
     watchedValues as CoverInformationInput,
     displayUniversityName,
@@ -162,6 +170,41 @@ export function CoverEditor() {
     setCurrentTemplateId(nextTemplateId);
     sessionStorage.setItem("uh-template-selection", nextTemplateId);
     form.setValue("templateId", nextTemplateId, { shouldDirty: true });
+  }
+
+  async function saveSubmission() {
+    if (submissionBusy) return;
+    if (!submissionConsent) {
+      setSubmissionMessage({ type: "error", text: "Consent is required before saving academic information." });
+      return;
+    }
+
+    const parsed = coverInformationSchema.safeParse(form.getValues());
+    if (!parsed.success) {
+      setSubmissionMessage({ type: "error", text: "Correct the required fields before saving." });
+      return;
+    }
+
+    submissionIdempotencyKey.current ??= crypto.randomUUID();
+    setSubmissionBusy(true);
+    setSubmissionMessage(null);
+    try {
+      const response = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...parsed.data, consent: true, idempotencyKey: submissionIdempotencyKey.current }),
+      });
+      const result = await response.json() as { success: boolean; message?: string; data?: { submissionId?: string } };
+      if (!response.ok || !result.success || !result.data?.submissionId) {
+        setSubmissionMessage({ type: "error", text: result.message || "Submission could not be saved." });
+        return;
+      }
+      setSubmissionMessage({ type: "success", text: `Submission saved successfully. Reference: ${result.data.submissionId}` });
+    } catch {
+      setSubmissionMessage({ type: "error", text: "Submission service is unavailable." });
+    } finally {
+      setSubmissionBusy(false);
+    }
   }
 
   async function runExport(kind: "pdf" | "png" | "print") {
@@ -348,6 +391,17 @@ export function CoverEditor() {
                   <Button type="button" variant="outline" size="sm" disabled={exportBusy !== null} onClick={() => void runExport("print")}>{exportBusy === "print" ? <LoaderCircle className="size-4 animate-spin" /> : <Printer className="size-4" />}Print</Button>
                 </div>
                 {exportMessage ? <p role="status" className={`mt-3 rounded-md px-3 py-2 text-xs font-medium ${exportMessage.type === "success" ? "bg-[#ecfdf3] text-success" : "bg-[#fff1f2] text-error"}`}>{exportMessage.text}</p> : null}
+
+                <div className="mt-5 border-t border-border pt-4">
+                  <p className="text-xs font-bold uppercase text-accent">Save academic information</p>
+                  <p className="mt-2 text-xs leading-5 text-muted">Your entered academic information, including names and student IDs, will be sent to Undergraduate Hub and stored in Supabase for application processing. Avoid unnecessary sensitive information. Retention and deletion procedures are not completed until Task 12.</p>
+                  <label className="mt-3 flex min-h-11 items-start gap-3 text-xs leading-5 text-main">
+                    <input type="checkbox" checked={submissionConsent} onChange={(event) => setSubmissionConsent(event.target.checked)} className="mt-0.5 size-5 shrink-0 accent-primary" />
+                    I understand and consent to sending this academic information to the application database.
+                  </label>
+                  <Button type="button" variant="outline" className="mt-3 w-full" disabled={submissionBusy} onClick={() => void saveSubmission()}>{submissionBusy ? <LoaderCircle className="size-4 animate-spin" /> : null}Save submission</Button>
+                  {submissionMessage ? <p role="status" className={`mt-3 rounded-md px-3 py-2 text-xs font-medium ${submissionMessage.type === "success" ? "bg-[#ecfdf3] text-success" : "bg-[#fff1f2] text-error"}`}>{submissionMessage.text}</p> : null}
+                </div>
               </div>
               <p className="mt-3 text-xs leading-5 text-muted">This is a preview, not the exported final document. Optional values remain intentionally omitted.</p>
               {(previewData.title.length > 250 || previewData.courseTitle.length > 200 || (previewData.groupMembers?.length ?? 0) > 10)
