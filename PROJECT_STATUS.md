@@ -17,7 +17,7 @@
 | Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
 | Completed Tasks | 11 |
-| Current Task | Task 14.5 — Export Submission, Privacy UI, Universal Logo Support and Professional Themes |
+| Current Task | Task 14.6 — Complete Bangladesh University Directory from UGC |
 | Next Development Task | Task 15 — Complete Testing and Quality Assurance (not started) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
@@ -361,6 +361,22 @@ Known issues: PDF Unicode is rasterized; native print-dialog/physical printer ou
 
 ---
 
+### Task 14.6 — Complete UGC University Directory
+
+Status: Completed
+
+Completion date: 2026-12-17
+
+Implementation summary: Expanded the centralized directory using official UGC public, private and international CSV snapshots. Verified 61 public, 117 private and 3 international university records for 181 unique institutions, preserved all 10 existing priority IDs and university-specific template associations, corrected category/filter behavior, kept Universal and Other University separate, and added UGC-focused tests and desktop/mobile browser captures.
+
+Files changed: `lib/universities.ts`, `app/universities/university-directory.tsx`, `tests/universities.test.ts`, `tests/university-templates.test.ts`, `docs/09-UNIVERSITY-DIRECTORY.md`, `tasks/TASK-14.6-COMPLETE-UGC-UNIVERSITY-DIRECTORY.md`, `tasks/TASK-14.6-UGC-UNIVERSITY-DIRECTORY-REPORT.md`, `reports/TASK-14.6-directory-desktop-1440.png`, `reports/TASK-14.6-directory-mobile-375.png`, and `PROJECT_STATUS.md`.
+
+Tests performed: `npm test` (92/92 passing), `npm run typecheck` (passing), `npm run lint` (0 errors, 2 existing Next.js `<img>` warnings), `npm run build` (passing), `git diff --check` (passing), and local Playwright desktop/mobile directory captures.
+
+Known issues: UGC source snapshots contain 6 public and 10 private records with missing or invalid official website values; these remain `null` instead of guessed URLs. Several additional private names may require future abbreviation or location verification. No unofficial logos or official university guidelines were added.
+
+---
+
 ## 8. Known Issues
 
 1. **High:** Supabase project selection, client setup, migrations, RLS, and submission storage remain absent and require explicit owner infrastructure approval.
@@ -401,6 +417,7 @@ Add a new entry after each completed task.
 | 2026-12-17 | Task 10 — PDF, PNG & Print Export | Completed | Local DOM raster/PDF/print export controls, A4 2480x3508 PNG output, one-page A4 PDF output, validation, filenames, privacy checks, tests, browser evidence, and quality gates implemented; Task 11 not started |
 | 2026-12-17 | Task 11 — Supabase Backend & Database | Implemented; live verification pending | Server-only Supabase integration, migration/RPC, POST submission API, consent UI, idempotency, RLS baseline, tests, and honest missing-configuration behavior implemented; project credentials required for live insert verification |
 | 2026-12-17 | Task 12 — Admin OTP Login Portal and Admin Dashboard | Implementation complete; live verification pending | Three-admin allowlist, Supabase Email OTP routes/UI, SSR session utilities, protected dashboard/details, admin RLS migration, tests, and configuration-state handling implemented; live project credentials/accounts required |
+| 2026-12-17 | Task 14.6 — Complete UGC University Directory | Completed | 181 UGC university records organized by public/private/international category, stable IDs preserved, Universal/Other behavior corrected, directory tests passed, and desktop/mobile screenshots captured |
 
 Keep historical entries. Do not overwrite previous session records.
 
