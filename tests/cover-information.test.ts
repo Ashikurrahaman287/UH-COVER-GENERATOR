@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  coverInformationSchema,
+  isTemplateCompatible,
+  normalizeCoverInformation,
+} from "../lib/cover-information.ts";
+import { findTemplateById } from "../lib/templates.ts";
+
+function validInformation() {
+  return {
+    universityId: "ewu",
+    universityName: "East West University",
+    universityAcronym: "EWU",
+    templateId: "uh-classic",
+    department: "Department of Computer Science",
+    category: "Assignment" as const,
+    coverTitle: "Database Assignment",
+    courseTitle: "Database Management Systems",
+    courseCode: "CSE 310",
+    semester: "Fall 2026",
+    section: "A",
+    studentName: "মোঃ উদাহরণ",
+    studentId: "000123",
+    instructorName: "Example Instructor",
+    instructorDesignation: "Lecturer",
+    submissionDate: "2026-12-17",
+    additionalInformation: "",
+    groupSubmission: false,
+    groupMembers: [],
+  };
+}
+
+test("valid editor data passes validation", () => {
+  const parsed = coverInformationSchema.safeParse(validInformation());
+  assert.equal(parsed.success, true);
+});
+
+test("required fields reject empty and whitespace values", () => {
+  const result = coverInformationSchema.safeParse({
+    ...validInformation(), department: "   ", studentName: "", studentId: "  ", submissionDate: "",
+  });
+  assert.equal(result.success, false);
+});
+
+test("Bangla and English Unicode names are accepted", () => {
+  assert.equal(coverInformationSchema.safeParse(validInformation()).success, true);
+  assert.equal(coverInformationSchema.safeParse({ ...validInformation(), studentName: "Example Student", instructorName: "উদাহরণ শিক্ষক" }).success, true);
+});
+
+test("invalid and valid dates are distinguished", () => {
+  assert.equal(coverInformationSchema.safeParse({ ...validInformation(), submissionDate: "2026-02-30" }).success, false);
+  assert.equal(coverInformationSchema.safeParse({ ...validInformation(), submissionDate: "2026-12-17" }).success, true);
+});
+
+test("maximum character limits are enforced", () => {
+  assert.equal(coverInformationSchema.safeParse({ ...validInformation(), coverTitle: "x".repeat(251) }).success, false);
+  assert.equal(coverInformationSchema.safeParse({ ...validInformation(), additionalInformation: "x".repeat(501) }).success, false);
+});
+
+test("group mode requires at least one member and exactly one representative", () => {
+  const emptyGroup = coverInformationSchema.safeParse({
+    ...validInformation(),
+    groupSubmission: true,
+    groupMembers: [],
+  });
+  assert.equal(emptyGroup.success, false);
+
+  const twoRepresentatives = coverInformationSchema.safeParse({
+    ...validInformation(),
+    groupSubmission: true,
+    groupMembers: [
+      { memberId: "m1", name: "Member One", studentId: "001", representative: true },
+      { memberId: "m2", name: "Member Two", studentId: "002", representative: true },
+    ],
+  });
+  assert.equal(twoRepresentatives.success, false);
+
+  const validGroup = coverInformationSchema.safeParse({
+    ...validInformation(),
+    groupSubmission: true,
+    groupMembers: [
+      { memberId: "m1", name: "Member One", studentId: "001", representative: true },
+      { memberId: "m2", name: "Member Two", studentId: "002", representative: false },
+    ],
+  });
+  assert.equal(validGroup.success, true);
+});
+
+test("group mode rejects 11 members and duplicate members", () => {
+  const ten = Array.from({ length: 10 }, (_, index) => ({
+    memberId: `m${index + 1}`,
+    name: `Member ${index + 1}`,
+    studentId: `00${index + 1}`,
+    representative: index === 0,
+  }));
+  assert.equal(coverInformationSchema.safeParse({ ...validInformation(), groupSubmission: true, groupMembers: ten }).success, true);
+
+  const eleven = [...ten, { memberId: "m11", name: "Member 11", studentId: "0011", representative: false }];
+  assert.equal(coverInformationSchema.safeParse({ ...validInformation(), groupSubmission: true, groupMembers: eleven }).success, false);
+
+  const duplicate = coverInformationSchema.safeParse({
+    ...validInformation(),
+    groupSubmission: true,
+    groupMembers: [
+      { memberId: "m1", name: "Member One", studentId: "001", representative: true },
+      { memberId: "m2", name: "Member One", studentId: "001", representative: false },
+    ],
+  });
+  assert.equal(duplicate.success, false);
+});
+
+test("disabling group mode excludes stale group members", () => {
+  const parsed = coverInformationSchema.parse({
+    ...validInformation(),
+    groupSubmission: false,
+    groupMembers: [{ memberId: "m1", name: "Stale Member", studentId: "001", representative: true }],
+  });
+  assert.deepEqual(normalizeCoverInformation(parsed).groupMembers, []);
+});
+
+test("Universal and compatible university-specific templates validate", () => {
+  assert.equal(isTemplateCompatible(findTemplateById("uh-classic"), "ewu"), true);
+  assert.equal(isTemplateCompatible(findTemplateById("ewu-university"), "ewu"), true);
+  assert.equal(isTemplateCompatible(findTemplateById("ewu-university"), "bracu"), false);
+  assert.equal(isTemplateCompatible(findTemplateById("missing-template"), "ewu"), false);
+});

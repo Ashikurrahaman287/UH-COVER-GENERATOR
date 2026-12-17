@@ -268,9 +268,12 @@ export function TemplateGallery() {
                       </Link>
 
                       {selected ? (
-                        <p className="mt-3 flex min-h-11 items-center gap-2 rounded-md bg-[#edf5fc] px-3 text-sm font-semibold text-primary" role="status">
-                          <Check className="size-4" aria-hidden="true" /> Selected
-                        </p>
+                        <div className="mt-3 space-y-2">
+                          <p className="flex min-h-11 items-center gap-2 rounded-md bg-[#edf5fc] px-3 text-sm font-semibold text-primary" role="status">
+                            <Check className="size-4" aria-hidden="true" /> Selected
+                          </p>
+                          <Link href="/create" className="inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-white">Continue to editor</Link>
+                        </div>
                       ) : (
                         <Button
                           type="button"

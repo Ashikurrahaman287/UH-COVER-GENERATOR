@@ -1,0 +1,251 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useFieldArray, useForm } from "react-hook-form";
+import Link from "next/link";
+import { CheckCircle2, Plus, Trash2, Users } from "lucide-react";
+import { Container } from "@/components/layout/container";
+import { Button } from "@/components/ui/button";
+import { FormError, FormLabel, Input, Textarea } from "@/components/ui/form";
+import { academicCategories } from "@/lib/templates";
+import {
+  coverInformationSchema,
+  getSelectionDisplay,
+  isTemplateCompatible,
+  normalizeCoverInformation,
+  type CoverInformation,
+  type CoverInformationInput,
+} from "@/lib/cover-information";
+
+let memberCounter = 1;
+
+function makeMemberId() {
+  memberCounter += 1;
+  return `member-${memberCounter}`;
+}
+
+export function CoverEditor() {
+  const [mounted, setMounted] = useState(false);
+  const [universityId, setUniversityId] = useState<string | null>(null);
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  const [otherUniversityName, setOtherUniversityName] = useState("");
+  const [completed, setCompleted] = useState<CoverInformation | null>(null);
+
+  useEffect(() => {
+    setUniversityId(sessionStorage.getItem("uh-university-selection"));
+    setTemplateId(sessionStorage.getItem("uh-template-selection"));
+    setOtherUniversityName(sessionStorage.getItem("uh-other-university") ?? "");
+    setMounted(true);
+  }, []);
+
+  const selection = getSelectionDisplay(universityId, templateId);
+  const displayUniversityName = universityId === "other"
+    ? (otherUniversityName.trim() || "Other University")
+    : selection.universityName;
+  const selectionCompatible = isTemplateCompatible(selection.template, universityId);
+
+  const form = useForm<CoverInformationInput>({
+    mode: "onBlur",
+    defaultValues: {
+      universityId: universityId ?? "",
+      universityName: displayUniversityName,
+      universityAcronym: universityId === "other" ? "Other" : selection.universityAcronym,
+      templateId: templateId ?? "",
+      department: "",
+      category: "Assignment",
+      coverTitle: "",
+      courseTitle: "",
+      courseCode: "",
+      semester: "",
+      section: "",
+      studentName: "",
+      studentId: "",
+      instructorName: "",
+      instructorDesignation: "",
+      submissionDate: "",
+      additionalInformation: "",
+      groupSubmission: selection.template?.id === "uh-group",
+      groupMembers: [{ memberId: "member-1", name: "", studentId: "", representative: true }],
+    },
+  });
+
+  useEffect(() => {
+    if (!mounted) return;
+    form.reset({
+      universityId: universityId ?? "",
+      universityName: displayUniversityName,
+      universityAcronym: universityId === "other" ? "Other" : selection.universityAcronym,
+      templateId: templateId ?? "",
+      department: form.getValues("department"),
+      category: form.getValues("category"),
+      coverTitle: form.getValues("coverTitle"),
+      courseTitle: form.getValues("courseTitle"),
+      courseCode: form.getValues("courseCode"),
+      semester: form.getValues("semester"),
+      section: form.getValues("section"),
+      studentName: form.getValues("studentName"),
+      studentId: form.getValues("studentId"),
+      instructorName: form.getValues("instructorName"),
+      instructorDesignation: form.getValues("instructorDesignation"),
+      submissionDate: form.getValues("submissionDate"),
+      additionalInformation: form.getValues("additionalInformation"),
+      groupSubmission: form.getValues("groupSubmission"),
+      groupMembers: form.getValues("groupMembers"),
+    });
+  }, [mounted, universityId, templateId, displayUniversityName, selection.universityAcronym]);
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "groupMembers",
+  });
+
+  const groupSubmission = form.watch("groupSubmission");
+
+  function setRepresentative(index: number) {
+    const members = form.getValues("groupMembers");
+    form.setValue("groupMembers", members.map((member, memberIndex) => ({
+      ...member,
+      representative: memberIndex === index,
+    })), { shouldDirty: true, shouldValidate: true });
+  }
+
+  function onSubmit(values: CoverInformationInput) {
+    const parsed = coverInformationSchema.safeParse(values);
+    if (!parsed.success) {
+      const fieldErrors = parsed.error.flatten().fieldErrors;
+      for (const [field, messages] of Object.entries(fieldErrors)) {
+        if (messages?.[0]) {
+          form.setError(field as keyof CoverInformationInput, {
+            type: "manual",
+            message: messages[0],
+          });
+        }
+      }
+      return;
+    }
+
+    setCompleted(normalizeCoverInformation(parsed.data));
+  }
+
+  function submitCurrentValues() {
+    onSubmit(form.getValues());
+  }
+
+  if (!mounted) {
+    return <main className="min-h-[calc(100vh-4rem)] bg-background" aria-busy="true" />;
+  }
+
+  if (!universityId || !templateId || !selection.template || !selectionCompatible) {
+    return (
+      <main className="min-h-[calc(100vh-4rem)] bg-background py-10 sm:py-14">
+        <Container>
+          <div className="mx-auto max-w-2xl rounded-lg border border-border bg-surface p-6 sm:p-8">
+            <p className="text-sm font-bold uppercase text-accent">Selection needed</p>
+            <h1 className="mt-2 text-3xl font-bold text-main">Create Your Cover Page</h1>
+            <p className="mt-4 text-sm leading-7 text-muted">Choose a university and an available compatible template before opening the editor.</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link href="/universities" className="inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 text-sm font-semibold text-white">Choose university</Link>
+              <Link href="/templates" className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-semibold text-primary">Browse templates</Link>
+            </div>
+          </div>
+        </Container>
+      </main>
+    );
+  }
+
+  if (completed) {
+    return (
+      <main className="min-h-[calc(100vh-4rem)] bg-background py-10 sm:py-14">
+        <Container>
+          <div className="mx-auto max-w-2xl rounded-lg border border-border bg-surface p-6 sm:p-8">
+            <CheckCircle2 className="size-10 text-success" aria-hidden="true" />
+            <p className="mt-4 text-sm font-bold uppercase text-accent">Information complete</p>
+            <h1 className="mt-2 text-3xl font-bold text-main">Ready for preview</h1>
+            <p className="mt-4 text-sm leading-7 text-muted">The cover information is valid and ready for Task 09 to build the live A4 preview. It remains in memory only and will not be sent or stored.</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Button type="button" onClick={() => setCompleted(null)} className="sm:w-auto">Edit information</Button>
+              <Link href="/templates" className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-semibold text-primary">Change template</Link>
+            </div>
+          </div>
+        </Container>
+      </main>
+    );
+  }
+
+  const fieldError = (name: keyof CoverInformationInput) => form.formState.errors[name]?.message;
+
+  return (
+    <main className="min-h-[calc(100vh-4rem)] bg-background py-10 sm:py-14">
+      <Container>
+        <div className="mx-auto max-w-5xl">
+          <div className="max-w-3xl">
+            <p className="text-sm font-bold uppercase text-accent">Cover information</p>
+            <h1 className="mt-2 text-3xl font-bold leading-tight text-main sm:text-4xl">Create Your Cover Page</h1>
+            <p className="mt-4 text-sm leading-7 text-muted sm:text-base">Enter the academic details for your cover page. Fields marked with * are required.</p>
+          </div>
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-lg border border-border bg-surface p-4"><p className="text-xs font-bold uppercase text-muted">University</p><p className="mt-1 text-sm font-semibold text-main">{displayUniversityName}</p>{selection.universityAcronym ? <p className="mt-1 text-xs text-muted">{selection.universityAcronym}</p> : null}</div>
+            <div className="rounded-lg border border-border bg-surface p-4"><p className="text-xs font-bold uppercase text-muted">Template</p><p className="mt-1 text-sm font-semibold text-main">{selection.template.name}</p>{selection.template.scope === "university-specific" ? <p className="mt-1 text-xs text-muted">UH-designed university-oriented template — not official</p> : null}</div>
+          </div>
+
+          <form className="mt-6 space-y-6" onSubmit={form.handleSubmit(onSubmit)} noValidate>
+            <section className="rounded-lg border border-border bg-surface p-5 sm:p-6" aria-labelledby="academic-heading">
+              <h2 id="academic-heading" className="text-lg font-semibold text-main">Academic Information</h2>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                <div><FormLabel htmlFor="department">Department *</FormLabel><Input id="department" {...form.register("department")} aria-invalid={!!form.formState.errors.department} />{form.formState.errors.department ? <FormError className="mt-1">{form.formState.errors.department.message}</FormError> : null}</div>
+                <div><FormLabel htmlFor="category">Category *</FormLabel><select id="category" {...form.register("category")} className="min-h-11 w-full rounded-md border border-border bg-surface px-3 text-base text-main outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">{academicCategories.map((category) => <option key={category} value={category}>{category}</option>)}</select>{form.formState.errors.category ? <FormError className="mt-1">{form.formState.errors.category.message}</FormError> : null}</div>
+                <div className="sm:col-span-2"><FormLabel htmlFor="coverTitle">Assignment / Cover Title *</FormLabel><Input id="coverTitle" {...form.register("coverTitle")} aria-invalid={!!form.formState.errors.coverTitle} />{form.formState.errors.coverTitle ? <FormError className="mt-1">{form.formState.errors.coverTitle.message}</FormError> : null}</div>
+                <div><FormLabel htmlFor="courseTitle">Course Title *</FormLabel><Input id="courseTitle" {...form.register("courseTitle")} aria-invalid={!!form.formState.errors.courseTitle} />{form.formState.errors.courseTitle ? <FormError className="mt-1">{form.formState.errors.courseTitle.message}</FormError> : null}</div>
+                <div><FormLabel htmlFor="courseCode">Course Code</FormLabel><Input id="courseCode" {...form.register("courseCode")} /></div>
+                <div><FormLabel htmlFor="semester">Semester</FormLabel><Input id="semester" {...form.register("semester")} /></div>
+                <div><FormLabel htmlFor="section">Section</FormLabel><Input id="section" {...form.register("section")} /></div>
+                <div className="sm:col-span-2"><FormLabel htmlFor="additionalInformation">Additional Academic Information</FormLabel><Textarea id="additionalInformation" {...form.register("additionalInformation")} /></div>
+              </div>
+            </section>
+
+            <section className="rounded-lg border border-border bg-surface p-5 sm:p-6" aria-labelledby="student-heading">
+              <h2 id="student-heading" className="text-lg font-semibold text-main">Student Information</h2>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2"><div><FormLabel htmlFor="studentName">Student Name *</FormLabel><Input id="studentName" {...form.register("studentName")} />{form.formState.errors.studentName ? <FormError className="mt-1">{form.formState.errors.studentName.message}</FormError> : null}</div><div><FormLabel htmlFor="studentId">Student ID *</FormLabel><Input id="studentId" {...form.register("studentId")} />{form.formState.errors.studentId ? <FormError className="mt-1">{form.formState.errors.studentId.message}</FormError> : null}</div></div>
+            </section>
+
+            <section className="rounded-lg border border-border bg-surface p-5 sm:p-6" aria-labelledby="instructor-heading">
+              <h2 id="instructor-heading" className="text-lg font-semibold text-main">Instructor Information</h2>
+              <div className="mt-5 grid gap-5 sm:grid-cols-2"><div><FormLabel htmlFor="instructorName">Instructor Name *</FormLabel><Input id="instructorName" {...form.register("instructorName")} />{form.formState.errors.instructorName ? <FormError className="mt-1">{form.formState.errors.instructorName.message}</FormError> : null}</div><div><FormLabel htmlFor="instructorDesignation">Instructor Designation</FormLabel><Input id="instructorDesignation" {...form.register("instructorDesignation")} /></div></div>
+            </section>
+
+            <section className="rounded-lg border border-border bg-surface p-5 sm:p-6" aria-labelledby="submission-heading">
+              <h2 id="submission-heading" className="text-lg font-semibold text-main">Submission Information</h2>
+              <div className="mt-5 max-w-sm"><FormLabel htmlFor="submissionDate">Submission Date *</FormLabel><Input id="submissionDate" type="date" {...form.register("submissionDate")} />{form.formState.errors.submissionDate ? <FormError className="mt-1">{form.formState.errors.submissionDate.message}</FormError> : null}</div>
+            </section>
+
+            <section className="rounded-lg border border-border bg-surface p-5 sm:p-6" aria-labelledby="group-heading">
+              <div className="flex items-start justify-between gap-4"><div><h2 id="group-heading" className="text-lg font-semibold text-main">Group Submission</h2><p className="mt-1 text-sm text-muted">Enable this for an assignment submitted by multiple students.</p></div><label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-main"><input type="checkbox" {...form.register("groupSubmission")} className="size-5 accent-primary" />Group submission</label></div>
+
+              {groupSubmission ? (
+                <div className="mt-5">
+                  {form.formState.errors.groupMembers?.message ? <FormError className="mb-3">{form.formState.errors.groupMembers.message}</FormError> : null}
+                  <div className="space-y-3">{fields.map((field, index) => (
+                    <div key={field.id} className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-[minmax(180px,1fr)_minmax(140px,0.7fr)_auto_auto] sm:items-end">
+                      <div><FormLabel htmlFor={`member-name-${index}`}>Member Name *</FormLabel><Input id={`member-name-${index}`} {...form.register(`groupMembers.${index}.name`)} />{form.formState.errors.groupMembers?.[index]?.name ? <FormError className="mt-1">{form.formState.errors.groupMembers[index]?.name?.message}</FormError> : null}</div>
+                      <div><FormLabel htmlFor={`member-id-${index}`}>Student ID *</FormLabel><Input id={`member-id-${index}`} {...form.register(`groupMembers.${index}.studentId`)} />{form.formState.errors.groupMembers?.[index]?.studentId ? <FormError className="mt-1">{form.formState.errors.groupMembers[index]?.studentId?.message}</FormError> : null}</div>
+                      <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-main"><input type="radio" name="representative" checked={form.watch(`groupMembers.${index}.representative`)} onChange={() => setRepresentative(index)} />Representative</label>
+                      <Button type="button" variant="outline" size="icon" aria-label={`Remove member ${index + 1}`} disabled={fields.length === 1} onClick={() => remove(index)}><Trash2 className="size-4" aria-hidden="true" /></Button>
+                    </div>
+                  ))}</div>
+                  <Button type="button" variant="outline" className="mt-4" disabled={fields.length >= 10} onClick={() => append({ memberId: makeMemberId(), name: "", studentId: "", representative: false })}><Plus className="size-4" aria-hidden="true" />Add member</Button>
+                  {fields.length >= 10 ? <p className="mt-2 text-xs text-muted">Maximum 10 group members reached.</p> : null}
+                </div>
+              ) : null}
+            </section>
+
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <Link href="/templates" className="inline-flex min-h-11 items-center justify-center rounded-md border border-border px-4 text-sm font-semibold text-primary">Back to templates</Link>
+              <Button type="submit" onClick={submitCurrentValues} className="w-full sm:w-auto">Continue to preview readiness</Button>
+            </div>
+          </form>
+        </div>
+      </Container>
+    </main>
+  );
+}
