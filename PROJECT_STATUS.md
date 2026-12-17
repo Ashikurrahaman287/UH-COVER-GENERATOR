@@ -16,9 +16,9 @@
 | Organization | Undergraduate Hub |
 | Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
-| Completed Tasks | 9 |
-| Current Task | Task 09 — Live A4 Preview Engine |
-| Next Development Task | Task 10 — PDF, PNG & Print Export (awaiting owner approval) |
+| Completed Tasks | 10 |
+| Current Task | Task 10 — PDF, PNG & Print Export |
+| Next Development Task | Task 11 — Supabase Backend & Database (not started) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
 | Database | Supabase PostgreSQL |
@@ -27,7 +27,7 @@
 
 ## 2. Overall Progress
 
-**Current progress: 9 / 14 development tasks completed.**
+**Current progress: 10 / 14 development tasks completed.**
 
 The documentation preparation process is separate from the 14 development tasks.
 
@@ -52,7 +52,7 @@ Do not count a drafted document as a completed application development task.
 - [x] Task 07 — University-Specific Templates
 - [x] Task 08 — Cover Information Editor
 - [x] Task 09 — Live A4 Preview Engine
-- [ ] Task 10 — PDF, PNG & Print Export
+- [x] Task 10 — PDF, PNG & Print Export
 
 ### Phase 3 — Backend & Security
 
@@ -344,13 +344,29 @@ Known issues: PDF/PNG/print, Supabase submission/storage, and production export 
 
 ---
 
+### Task 10 — PDF, PNG & Print Export
+
+Status: Completed
+
+Completion date: 2026-12-17
+
+Implementation summary: Added local PDF/PNG/print export actions to `/create`, reused the real A4 preview article, added `html-to-image` and `jspdf`, validated centralized form data before export, added safe filenames and loading/error feedback, and implemented A4 print rules.
+
+Files changed: `app/create/cover-editor.tsx`, `app/globals.css`, `components/templates/cover-page.tsx`, `components/templates/template-preview.tsx`, `lib/export-config.ts`, `lib/export-cover.ts`, `tests/export-config.test.ts`, `TASK-10-IMPLEMENTATION-REPORT.md`, report screenshots/output evidence, and `PROJECT_STATUS.md`.
+
+Tests performed: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check`, and browser PNG/PDF initiation checks. Browser PNG was verified at 2480 × 3508; PDF raw structure showed 1 A4 page.
+
+Known issues: PDF Unicode is rasterized; native print-dialog/physical printer output could not be fully proven in integrated print emulation; extreme-template overflow remains a layout limitation inherited from Task 09.
+
+---
+
 ## 8. Known Issues
 
 1. **High:** Supabase project selection, client setup, migrations, RLS, and submission storage remain absent and require explicit owner infrastructure approval.
 2. **Medium:** Two future task documents remain missing: Privacy/Security and University Directory.
 3. **Medium:** The template specification mismatch is resolved: `docs/07-TEMPLATE-SPECIFICATION.md` is canonical.
 4. **Low:** ESLint 9.39.5 is the compatible peer baseline for Next 16.5.2; npm reports that ESLint 9 is no longer supported by the registry even though this package combination passes lint.
-5. **Informational:** No PDF, PNG, export, or Supabase dependencies were intentionally installed.
+5. **Informational:** Export dependencies `html-to-image` and `jspdf` are installed for Task 10; Supabase dependencies/infrastructure remain deferred.
 
 Record additional discovered issues here with:
 
@@ -381,6 +397,7 @@ Add a new entry after each completed task.
 | 2026-12-17 | Task 07 — University-Specific Templates | Completed | Ten UH-designed university-oriented A4 renderers, central university registry, gallery university filtering/search, preview routes, tests, and screenshots implemented; Task 08 awaiting owner approval |
 | 2026-12-17 | Task 08 — Cover Information Editor | Completed | React Hook Form/Zod cover editor, centralized data contract, validation, group-member handling, in-memory completion state, tests, screenshots, and final quality gates implemented; Task 09 awaiting owner approval |
 | 2026-12-17 | Task 09 — Live A4 Preview Engine | Completed | React Hook Form live subscription, shared renderer data conversion, desktop/mobile preview tabs, A4 scaling, university/template live switching, tests, screenshots, and final quality gates implemented; Task 10 awaiting owner approval |
+| 2026-12-17 | Task 10 — PDF, PNG & Print Export | Completed | Local DOM raster/PDF/print export controls, A4 2480x3508 PNG output, one-page A4 PDF output, validation, filenames, privacy checks, tests, browser evidence, and quality gates implemented; Task 11 not started |
 
 Keep historical entries. Do not overwrite previous session records.
 

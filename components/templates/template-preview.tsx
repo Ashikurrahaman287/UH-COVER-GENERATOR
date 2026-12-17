@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type Ref } from "react";
 import type { CoverTemplateData } from "@/lib/cover-template-types";
 import { getTemplateRenderer, isTemplateRendererId } from "./renderer-registry";
 
@@ -6,10 +6,12 @@ export function TemplatePreview({
   templateId,
   data,
   scale = 1,
+  previewRef,
 }: {
   templateId: string;
   data: CoverTemplateData;
   scale?: number;
+  previewRef?: Ref<HTMLDivElement>;
 }) {
   if (!isTemplateRendererId(templateId)) {
     return (
@@ -30,6 +32,7 @@ export function TemplatePreview({
 
   return (
     <div
+      ref={previewRef}
       className="uh-template-preview-shell"
       style={{ width: `${210 * scale}mm`, height: `${297 * scale}mm` }}
       aria-label="A4 template preview"

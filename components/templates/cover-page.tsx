@@ -16,6 +16,7 @@ export function CoverPage({
 }) {
   return (
     <article
+      data-a4-cover="true"
       aria-label={`${data.title} - ${data.academicCategory} cover page`}
       className={`uh-a4-cover relative overflow-hidden bg-white text-main ${className}`}
       style={{

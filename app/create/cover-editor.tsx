@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import Link from "next/link";
-import { CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { CheckCircle2, Download, FileImage, LoaderCircle, Plus, Printer, Trash2 } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { FormError, FormLabel, Input, Textarea } from "@/components/ui/form";
 import { academicCategories, coverTemplates } from "@/lib/templates";
 import { TemplatePreview } from "@/components/templates/template-preview";
 import { toLivePreviewData } from "@/lib/live-preview-data";
+import { createExportFilename } from "@/lib/export-config";
+import { downloadCoverPdf, downloadCoverPng, printCover } from "@/lib/export-cover";
 import {
   coverInformationSchema,
   getSelectionDisplay,
@@ -47,6 +49,9 @@ export function CoverEditor() {
   const [completed, setCompleted] = useState<CoverInformation | null>(null);
   const [groupSubmissionEnabled, setGroupSubmissionEnabled] = useState(false);
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
+  const [exportBusy, setExportBusy] = useState<"pdf" | "png" | "print" | null>(null);
+  const [exportMessage, setExportMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const previewRef = useRef<HTMLDivElement>(null);
 
 
   const selection = getSelectionDisplay(universityId, currentTemplateId);
@@ -157,6 +162,49 @@ export function CoverEditor() {
     setCurrentTemplateId(nextTemplateId);
     sessionStorage.setItem("uh-template-selection", nextTemplateId);
     form.setValue("templateId", nextTemplateId, { shouldDirty: true });
+  }
+
+  async function runExport(kind: "pdf" | "png" | "print") {
+    if (exportBusy) return;
+
+    const values = form.getValues();
+    const parsed = coverInformationSchema.safeParse(values);
+    if (!parsed.success) {
+      const fieldErrors = parsed.error.flatten().fieldErrors;
+      for (const [field, messages] of Object.entries(fieldErrors)) {
+        if (messages?.[0]) {
+          form.setError(field as keyof CoverInformationInput, { type: "manual", message: messages[0] });
+        }
+      }
+      setExportMessage({ type: "error", text: "Correct the highlighted required fields before exporting." });
+      return;
+    }
+
+    if (!previewRef.current || !selection.template) {
+      setExportMessage({ type: "error", text: "A valid template preview is unavailable. Choose a compatible template and try again." });
+      return;
+    }
+
+    setExportBusy(kind);
+    setExportMessage(null);
+    const filenameUniversity = universityId === "universal" ? "Universal" : selection.universityAcronym;
+
+    try {
+      if (kind === "pdf") {
+        await downloadCoverPdf(previewRef.current, createExportFilename(filenameUniversity, parsed.data.category, "pdf"));
+        setExportMessage({ type: "success", text: "PDF download requested." });
+      } else if (kind === "png") {
+        await downloadCoverPng(previewRef.current, createExportFilename(filenameUniversity, parsed.data.category, "png"));
+        setExportMessage({ type: "success", text: "PNG download requested." });
+      } else {
+        printCover();
+        setExportMessage({ type: "success", text: "Print dialog initiated." });
+      }
+    } catch (error) {
+      setExportMessage({ type: "error", text: error instanceof Error ? error.message : "Export failed. Please try again." });
+    } finally {
+      setExportBusy(null);
+    }
   }
 
   if (!mounted) {
@@ -286,10 +334,20 @@ export function CoverEditor() {
                 </div>
                 <span className="shrink-0 rounded-full bg-[#edf5fc] px-2 py-1 text-[11px] font-semibold text-primary">A4 · Updates live</span>
               </div>
-              <div className="overflow-auto rounded-md bg-[#e9eef4] p-3">
+              <div data-export-print-root className="overflow-auto rounded-md bg-[#e9eef4] p-3">
                 <div className="mx-auto w-fit min-w-fit">
-                  <TemplatePreview templateId={currentTemplateId} data={previewData} scale={mobileView === "preview" ? 0.32 : 0.52} />
+                  <TemplatePreview previewRef={previewRef} templateId={currentTemplateId} data={previewData} scale={mobileView === "preview" ? 0.32 : 0.52} />
                 </div>
+              </div>
+              <div className="mt-4 border-t border-border pt-4">
+                <p className="text-xs font-bold uppercase text-accent">Export</p>
+                <p className="mt-1 text-xs leading-5 text-muted">{selection.template.name} · {selection.universityName || "Universal"}</p>
+                <div className="mt-3 grid gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                  <Button type="button" size="sm" disabled={exportBusy !== null} onClick={() => void runExport("pdf")}>{exportBusy === "pdf" ? <LoaderCircle className="size-4 animate-spin" /> : <Download className="size-4" />}PDF</Button>
+                  <Button type="button" variant="outline" size="sm" disabled={exportBusy !== null} onClick={() => void runExport("png")}>{exportBusy === "png" ? <LoaderCircle className="size-4 animate-spin" /> : <FileImage className="size-4" />}PNG</Button>
+                  <Button type="button" variant="outline" size="sm" disabled={exportBusy !== null} onClick={() => void runExport("print")}>{exportBusy === "print" ? <LoaderCircle className="size-4 animate-spin" /> : <Printer className="size-4" />}Print</Button>
+                </div>
+                {exportMessage ? <p role="status" className={`mt-3 rounded-md px-3 py-2 text-xs font-medium ${exportMessage.type === "success" ? "bg-[#ecfdf3] text-success" : "bg-[#fff1f2] text-error"}`}>{exportMessage.text}</p> : null}
               </div>
               <p className="mt-3 text-xs leading-5 text-muted">This is a preview, not the exported final document. Optional values remain intentionally omitted.</p>
               {(previewData.title.length > 250 || previewData.courseTitle.length > 200 || (previewData.groupMembers?.length ?? 0) > 10)
