@@ -23,10 +23,16 @@ const individual = {
   groupSubmission: false,
   groupMembers: [],
   consent: true,
+  privacyPolicyVersion: "2026-12-17-v1",
 };
 
 test("valid individual submission accepts Unicode and consent", () => {
   assert.equal(submissionRequestSchema.safeParse(individual).success, true);
+});
+
+test("current privacy policy version is required", () => {
+  const wrongVersion = { ...individual, privacyPolicyVersion: "old" };
+  assert.equal(submissionRequestSchema.safeParse(wrongVersion).success, false);
 });
 
 test("consent is required", () => {

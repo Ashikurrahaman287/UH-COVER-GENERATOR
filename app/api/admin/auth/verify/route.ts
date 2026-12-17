@@ -1,7 +1,9 @@
 import { isAuthorizedAdminEmail, normalizeAdminEmail } from "@/lib/admin/allowlist";
 import { createSupabaseAuthServerClient } from "@/lib/supabase/auth";
+import { isSameOriginRequest } from "@/lib/security/request-origin";
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) return Response.json({ success: false, message: "Cross-origin request rejected." }, { status: 403 });
   let body: { email?: string; token?: string };
   try { body = await request.json() as { email?: string; token?: string }; }
   catch { return Response.json({ success: false, message: "Invalid request." }, { status: 400 }); }

@@ -12,6 +12,7 @@ import { TemplatePreview } from "@/components/templates/template-preview";
 import { toLivePreviewData } from "@/lib/live-preview-data";
 import { createExportFilename } from "@/lib/export-config";
 import { downloadCoverPdf, downloadCoverPng, printCover } from "@/lib/export-cover";
+import { STUDENT_PRIVACY_NOTICE, STUDENT_PRIVACY_POLICY_VERSION } from "@/lib/privacy";
 import {
   coverInformationSchema,
   getSelectionDisplay,
@@ -192,7 +193,7 @@ export function CoverEditor() {
       const response = await fetch("/api/submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...parsed.data, consent: true, idempotencyKey: submissionIdempotencyKey.current }),
+        body: JSON.stringify({ ...parsed.data, consent: true, privacyPolicyVersion: STUDENT_PRIVACY_POLICY_VERSION, idempotencyKey: submissionIdempotencyKey.current }),
       });
       const result = await response.json() as { success: boolean; message?: string; data?: { submissionId?: string } };
       if (!response.ok || !result.success || !result.data?.submissionId) {
@@ -394,7 +395,15 @@ export function CoverEditor() {
 
                 <div className="mt-5 border-t border-border pt-4">
                   <p className="text-xs font-bold uppercase text-accent">Save academic information</p>
-                  <p className="mt-2 text-xs leading-5 text-muted">Your entered academic information, including names and student IDs, will be sent to Undergraduate Hub and stored in Supabase for application processing. Avoid unnecessary sensitive information. Retention and deletion procedures are not completed until Task 12.</p>
+                  <div className="mt-2 space-y-1 text-xs leading-5 text-muted">
+                    <p><span className="font-semibold text-main">Collected:</span> {STUDENT_PRIVACY_NOTICE.collection}</p>
+                    <p><span className="font-semibold text-main">Purpose:</span> {STUDENT_PRIVACY_NOTICE.purpose}</p>
+                    <p><span className="font-semibold text-main">Storage and access:</span> {STUDENT_PRIVACY_NOTICE.storage} Access: {STUDENT_PRIVACY_NOTICE.access}</p>
+                    <p><span className="font-semibold text-main">Retention:</span> {STUDENT_PRIVACY_NOTICE.retention}</p>
+                    <p><span className="font-semibold text-main">Deletion/correction:</span> {STUDENT_PRIVACY_NOTICE.deletion}</p>
+                    <p><span className="font-semibold text-main">Sharing:</span> {STUDENT_PRIVACY_NOTICE.sharing}</p>
+                    <p>Privacy notice version: {STUDENT_PRIVACY_POLICY_VERSION}</p>
+                  </div>
                   <label className="mt-3 flex min-h-11 items-start gap-3 text-xs leading-5 text-main">
                     <input type="checkbox" checked={submissionConsent} onChange={(event) => setSubmissionConsent(event.target.checked)} className="mt-0.5 size-5 shrink-0 accent-primary" />
                     I understand and consent to sending this academic information to the application database.

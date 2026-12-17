@@ -3,9 +3,11 @@ import { z } from "zod";
 import { coverInformationSchema, isTemplateCompatible } from "./cover-information.ts";
 import { findTemplateById } from "./templates.ts";
 import { universities } from "./universities.ts";
+import { STUDENT_PRIVACY_POLICY_VERSION } from "./privacy.ts";
 
 export const submissionRequestSchema = coverInformationSchema.extend({
   consent: z.literal(true, { error: "Consent is required before submission." }),
+  privacyPolicyVersion: z.literal(STUDENT_PRIVACY_POLICY_VERSION, { error: "The current privacy notice version is required." }),
   idempotencyKey: z.string().uuid().optional(),
 }).superRefine((data, context) => {
   const template = findTemplateById(data.templateId);

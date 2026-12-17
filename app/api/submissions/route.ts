@@ -1,7 +1,11 @@
 import { createSupabaseServerClient, SupabaseConfigurationError } from "@/lib/supabase/server";
 import { createSubmissionPayloadHash, submissionRequestSchema } from "@/lib/submission-api";
+import { isSameOriginRequest } from "@/lib/security/request-origin";
 
 export async function POST(request: Request) {
+  if (!isSameOriginRequest(request)) {
+    return Response.json({ success: false, message: "Cross-origin request rejected." }, { status: 403 });
+  }
   let body: unknown;
   try {
     const text = await request.text();
@@ -23,7 +27,7 @@ export async function POST(request: Request) {
   }
 
   const coverPayload = Object.fromEntries(
-    Object.entries(parsed.data).filter(([key]) => key !== "consent" && key !== "idempotencyKey"),
+    Object.entries(parsed.data).filter(([key]) => key !== "consent" && key !== "privacyPolicyVersion" && key !== "idempotencyKey"),
   ) as Record<string, unknown>;
   const requestedKey = parsed.data.idempotencyKey;
   const payloadHash = createSubmissionPayloadHash(coverPayload);

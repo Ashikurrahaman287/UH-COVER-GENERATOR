@@ -17,8 +17,8 @@
 | Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
 | Completed Tasks | 11 |
-| Current Task | Task 13 — Submission Management, Search and Filters |
-| Next Development Task | Task 14 — Production Preparation & Deployment (not started) |
+| Current Task | Task 14 — Privacy, Security and Data Protection |
+| Next Development Task | Task 15 — Complete Testing and Quality Assurance (not started) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
 | Database | Supabase PostgreSQL |
@@ -62,7 +62,7 @@ Do not count a drafted document as a completed application development task.
 ### Phase 4 — Quality Assurance & Launch
 
 - [ ] Task 13 — Submission Management, Search and Filters (implemented locally; live credentials pending)
-- [ ] Task 14 — Production Preparation & Deployment
+- [ ] Task 14 — Privacy, Security and Data Protection (local audit/hardening complete; live verification pending)
 
 ---
 
