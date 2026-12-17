@@ -8,6 +8,10 @@ export const universalTemplateRendererIds = [
   "uh-academic-formal",
   "uh-editorial",
   "uh-grid",
+  "uh-executive-academic",
+  "uh-minimal-editorial",
+  "uh-corporate-research",
+  "uh-modern-engineering",
 ] as const;
 
 export type UniversalTemplateRendererId = (typeof universalTemplateRendererIds)[number];

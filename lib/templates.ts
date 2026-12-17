@@ -145,6 +145,10 @@ export const coverTemplates: CoverTemplate[] = [
     supportsGroupSubmission: true,
     displayOrder: 9,
   },
+  { id: "uh-executive-academic", name: "UH Executive Academic", description: "Refined executive typography and structured institutional metadata.", scope: "universal", status: "available", rendererKey: "uh-executive-academic", style: "Executive academic", categories: ["Assignment", "Term Paper", "Research Paper", "Project Report", "Presentation", "Case Study", "Other"], supportsGroupSubmission: true, displayOrder: 10 },
+  { id: "uh-minimal-editorial", name: "UH Minimal Editorial", description: "Generous whitespace and understated editorial hierarchy.", scope: "universal", status: "available", rendererKey: "uh-minimal-editorial", style: "Minimalist editorial", categories: ["Assignment", "Term Paper", "Research Paper", "Project Report", "Presentation", "Case Study", "Other"], supportsGroupSubmission: true, displayOrder: 11 },
+  { id: "uh-corporate-research", name: "UH Corporate Research", description: "Formal research presentation with structured metadata and corporate restraint.", scope: "universal", status: "available", rendererKey: "uh-corporate-research", style: "Corporate research", categories: ["Research Paper", "Term Paper", "Project Report", "Case Study", "Presentation", "Assignment", "Other"], supportsGroupSubmission: true, displayOrder: 12 },
+  { id: "uh-modern-engineering", name: "UH Modern Engineering", description: "Technical grid and disciplined geometric alignment for engineering work.", scope: "universal", status: "available", rendererKey: "uh-modern-engineering", style: "Modern engineering", categories: ["Lab Report", "Project Report", "Research Paper", "Presentation", "Assignment", "Case Study", "Other"], supportsGroupSubmission: true, displayOrder: 13 },
   ...universityTemplates.map((template) => ({
     id: template.id,
     name: template.name,

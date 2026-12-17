@@ -1,5 +1,6 @@
 import { CoverPage } from "../cover-page";
 import { formatCoverDate, type CoverTemplateData } from "@/lib/cover-template-types";
+import { TemplateLogo } from "../template-logo";
 
 export function UhGroup({ data }: { data: CoverTemplateData }) {
   const members = data.groupMembers?.length ? data.groupMembers.slice(0, 10) : [];
@@ -7,7 +8,7 @@ export function UhGroup({ data }: { data: CoverTemplateData }) {
   return (
     <CoverPage data={data} className="uh-group px-[14mm] py-[13mm]">
       <div className="flex h-full flex-col">
-        <header className="border-b-2 border-primary pb-4 text-center">{data.universityLogoUrl ? <img src={data.universityLogoUrl} alt="" className="mx-auto mb-3 h-14 w-14 object-contain" /> : null}<p className="text-[16pt] font-bold">{data.universityName}</p>{data.department ? <p className="mt-1 text-[10pt]">{data.department}</p> : null}</header>
+        <header className="border-b-2 border-primary pb-4 text-center"><TemplateLogo data={data} className="mx-auto mb-3 h-14 w-14" /><p className="text-[16pt] font-bold">{data.universityName}</p>{data.department ? <p className="mt-1 text-[10pt]">{data.department}</p> : null}</header>
 
         <main className="mt-[10mm] flex-1">
           <p className="text-center text-[9pt] font-bold uppercase text-primary">{data.academicCategory} · Group Submission</p>

@@ -1,5 +1,6 @@
 import { CoverPage } from "../cover-page";
 import { formatCoverDate, type CoverTemplateData } from "@/lib/cover-template-types";
+import { TemplateLogo } from "../template-logo";
 
 export function UhModern({ data }: { data: CoverTemplateData }) {
   return (
@@ -8,7 +9,7 @@ export function UhModern({ data }: { data: CoverTemplateData }) {
       <div className="flex h-full flex-col pl-[5mm]">
         <header className="flex items-start justify-between border-b-2 border-primary pb-5">
           <div className="max-w-[135mm]"><p className="text-[16pt] font-bold leading-tight">{data.universityName}</p>{data.department ? <p className="mt-1 text-[10.5pt] text-slate-600">{data.department}</p> : null}</div>
-          {data.universityLogoUrl ? <img src={data.universityLogoUrl} alt="" className="h-16 w-16 object-contain" /> : <div className="grid size-12 place-items-center rounded-full bg-[#edf5fc] text-[9pt] font-bold text-primary">{data.universityAcronym ?? "UH"}</div>}
+          {data.universityLogoUrl ? <TemplateLogo data={data} /> : <div className="grid size-12 place-items-center rounded-full bg-[#edf5fc] text-[9pt] font-bold text-primary">{data.universityAcronym ?? "UH"}</div>}
         </header>
 
         <main className="mt-[18mm] flex-1">

@@ -1,12 +1,13 @@
 import { CoverPage } from "../cover-page";
 import { formatCoverDate, type CoverTemplateData } from "@/lib/cover-template-types";
+import { TemplateLogo } from "../template-logo";
 
 export function UhEditorial({ data }: { data: CoverTemplateData }) {
   return (
     <CoverPage data={data} className="bg-[#f7f5ef] text-[#172033]">
       <div className="grid h-full grid-cols-[38mm_1fr]">
         <aside className="bg-[#172033] px-[7mm] py-[16mm] text-white">
-          {data.universityLogoUrl ? <img src={data.universityLogoUrl} alt="" className="mb-10 h-16 w-16 object-contain" /> : null}
+          <TemplateLogo data={data} className="mb-10 h-16 w-16" />
           <p className="text-[8pt] font-bold uppercase tracking-[0.22em] text-[#70b7ff]">{data.academicCategory}</p>
           <div className="mt-[18mm] space-y-8 text-[9pt]"><p className="font-bold">Course</p><p>{data.courseTitle}</p>{data.courseCode ? <p>{data.courseCode}</p> : null}<p className="pt-6 font-bold">Submission</p><p>{formatCoverDate(data.submissionDate)}</p></div>
         </aside>

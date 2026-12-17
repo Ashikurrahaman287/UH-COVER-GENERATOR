@@ -1,5 +1,6 @@
 import { CoverPage } from "../cover-page";
 import { formatCoverDate, type CoverTemplateData } from "@/lib/cover-template-types";
+import { TemplateLogo } from "../template-logo";
 
 export type UniversityCoverVariant = {
   accent: string;
@@ -38,10 +39,10 @@ export function UniversityCoverTemplate({
           {variant.headerStyle === "split" ? (
             <>
               <div><p className="text-[16pt] font-bold leading-tight">{universityName}</p>{data.department ? <p className="mt-1 text-[9.5pt] text-slate-600">{data.department}</p> : null}</div>
-              <div className="grid size-20 place-items-center justify-self-end rounded-full border text-[11pt] font-bold" style={{ borderColor: variant.accent, color: variant.accent }}>{universityAcronym}</div>
+              {data.universityLogoUrl ? <TemplateLogo data={data} className="h-20 w-28 justify-self-end" /> : <div className="grid size-20 place-items-center justify-self-end rounded-full border text-[11pt] font-bold" style={{ borderColor: variant.accent, color: variant.accent }}>{universityAcronym}</div>}
             </>
           ) : (
-            <div className="text-center"><p className="text-[16pt] font-bold leading-tight">{universityName}</p>{data.department ? <p className="mt-1 text-[9.5pt] text-slate-600">{data.department}</p> : null}<p className="mt-2 text-[8pt] font-bold uppercase text-slate-500">UH-designed university-oriented template · Not an official university template</p></div>
+            <div className="text-center"><TemplateLogo data={data} className="mx-auto mb-3 h-16 w-24" /><p className="text-[16pt] font-bold leading-tight">{universityName}</p>{data.department ? <p className="mt-1 text-[9.5pt] text-slate-600">{data.department}</p> : null}<p className="mt-2 text-[8pt] font-bold uppercase text-slate-500">UH-designed university-oriented template · Not an official university template</p></div>
           )}
         </header>
 

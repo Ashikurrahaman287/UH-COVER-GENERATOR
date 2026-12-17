@@ -13,6 +13,7 @@ import { toLivePreviewData } from "@/lib/live-preview-data";
 import { createExportFilename } from "@/lib/export-config";
 import { downloadCoverPdf, downloadCoverPng, printCover } from "@/lib/export-cover";
 import { STUDENT_PRIVACY_NOTICE, STUDENT_PRIVACY_POLICY_VERSION } from "@/lib/privacy";
+import { validateLogoFile } from "@/lib/logo-upload";
 import {
   coverInformationSchema,
   getSelectionDisplay,
@@ -53,8 +54,8 @@ export function CoverEditor() {
   const [exportBusy, setExportBusy] = useState<"pdf" | "png" | "print" | null>(null);
   const [exportMessage, setExportMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [submissionConsent, setSubmissionConsent] = useState(false);
-  const [submissionBusy, setSubmissionBusy] = useState(false);
-  const [submissionMessage, setSubmissionMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [uploadedLogoUrl, setUploadedLogoUrl] = useState<string | null>(null);
+  const [logoMessage, setLogoMessage] = useState<string | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const submissionIdempotencyKey = useRef<string | null>(null);
 
@@ -130,11 +131,14 @@ export function CoverEditor() {
   useEffect(() => {
     submissionIdempotencyKey.current = null;
   }, [watchedJson]);
-  const previewData = toLivePreviewData(
-    watchedValues as CoverInformationInput,
-    displayUniversityName,
-    universityId === "other" ? "Other" : selection.universityAcronym ?? "",
-  );
+  const previewData = {
+    ...toLivePreviewData(
+      watchedValues as CoverInformationInput,
+      displayUniversityName,
+      universityId === "other" ? "Other" : selection.universityAcronym ?? "",
+    ),
+    universityLogoUrl: uploadedLogoUrl ?? undefined,
+  };
 
 
   function setRepresentative(index: number) {
@@ -173,39 +177,38 @@ export function CoverEditor() {
     form.setValue("templateId", nextTemplateId, { shouldDirty: true });
   }
 
-  async function saveSubmission() {
-    if (submissionBusy) return;
-    if (!submissionConsent) {
-      setSubmissionMessage({ type: "error", text: "Consent is required before saving academic information." });
+  async function handleLogoUpload(file: File | undefined) {
+    setLogoMessage(null);
+    if (!file) return;
+    const validationMessage = validateLogoFile(file);
+    if (validationMessage) {
+      setLogoMessage(validationMessage);
       return;
     }
 
-    const parsed = coverInformationSchema.safeParse(form.getValues());
-    if (!parsed.success) {
-      setSubmissionMessage({ type: "error", text: "Correct the required fields before saving." });
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result ?? ""));
+      reader.onerror = () => reject(new Error("Logo could not be read."));
+      reader.readAsDataURL(file);
+    }).catch(() => "");
+
+    if (!dataUrl) {
+      setLogoMessage("Logo could not be read. Choose another file.");
       return;
     }
 
-    submissionIdempotencyKey.current ??= crypto.randomUUID();
-    setSubmissionBusy(true);
-    setSubmissionMessage(null);
-    try {
-      const response = await fetch("/api/submissions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...parsed.data, consent: true, privacyPolicyVersion: STUDENT_PRIVACY_POLICY_VERSION, idempotencyKey: submissionIdempotencyKey.current }),
-      });
-      const result = await response.json() as { success: boolean; message?: string; data?: { submissionId?: string } };
-      if (!response.ok || !result.success || !result.data?.submissionId) {
-        setSubmissionMessage({ type: "error", text: result.message || "Submission could not be saved." });
-        return;
-      }
-      setSubmissionMessage({ type: "success", text: `Submission saved successfully. Reference: ${result.data.submissionId}` });
-    } catch {
-      setSubmissionMessage({ type: "error", text: "Submission service is unavailable." });
-    } finally {
-      setSubmissionBusy(false);
+    const validImage = await new Promise<boolean>((resolve) => {
+      const image = new Image();
+      image.onload = () => resolve(image.naturalWidth > 0 && image.naturalHeight > 0);
+      image.onerror = () => resolve(false);
+      image.src = dataUrl;
+    });
+    if (!validImage) {
+      setLogoMessage("The selected file is not a valid readable image.");
+      return;
     }
+    setUploadedLogoUrl(dataUrl);
   }
 
   async function runExport(kind: "pdf" | "png" | "print") {
@@ -229,11 +232,28 @@ export function CoverEditor() {
       return;
     }
 
+    if ((kind === "pdf" || kind === "png") && !submissionConsent) {
+      setExportMessage({ type: "error", text: "Accept the privacy notice before submitting academic information and exporting." });
+      return;
+    }
+
     setExportBusy(kind);
     setExportMessage(null);
     const filenameUniversity = universityId === "universal" ? "Universal" : selection.universityAcronym;
 
     try {
+      if (kind === "pdf" || kind === "png") {
+        submissionIdempotencyKey.current ??= crypto.randomUUID();
+        const response = await fetch("/api/submissions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...parsed.data, consent: true, privacyPolicyVersion: STUDENT_PRIVACY_POLICY_VERSION, idempotencyKey: submissionIdempotencyKey.current }),
+        });
+        const result = await response.json() as { success: boolean; message?: string; data?: { submissionId?: string } };
+        if (!response.ok || !result.success || !result.data?.submissionId) {
+          throw new Error(result.message || "Academic information could not be submitted. Export was not completed.");
+        }
+      }
       if (kind === "pdf") {
         await downloadCoverPdf(previewRef.current, createExportFilename(filenameUniversity, parsed.data.category, "pdf"));
         setExportMessage({ type: "success", text: "PDF download requested." });
@@ -384,6 +404,13 @@ export function CoverEditor() {
                 </div>
               </div>
               <div className="mt-4 border-t border-border pt-4">
+                <p className="text-xs font-bold uppercase text-accent">Optional cover logo</p>
+                {uploadedLogoUrl ? <img src={uploadedLogoUrl} alt="Uploaded cover logo preview" className="mt-3 max-h-24 max-w-full object-contain" /> : null}
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => void handleLogoUpload(event.target.files?.[0])} className="mt-3 block w-full text-xs text-muted file:mr-3 file:min-h-11 file:rounded-md file:border-0 file:bg-[#edf5fc] file:px-3 file:text-sm file:font-semibold file:text-primary" />
+                {uploadedLogoUrl ? <Button type="button" variant="outline" size="sm" className="mt-2" onClick={() => { setUploadedLogoUrl(null); setLogoMessage(null); }}>Remove logo</Button> : null}
+                {logoMessage ? <p role="status" className="mt-2 text-xs text-error">{logoMessage}</p> : null}
+              </div>
+              <div className="mt-4 border-t border-border pt-4">
                 <p className="text-xs font-bold uppercase text-accent">Export</p>
                 <p className="mt-1 text-xs leading-5 text-muted">{selection.template.name} · {selection.universityName || "Universal"}</p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
@@ -394,7 +421,7 @@ export function CoverEditor() {
                 {exportMessage ? <p role="status" className={`mt-3 rounded-md px-3 py-2 text-xs font-medium ${exportMessage.type === "success" ? "bg-[#ecfdf3] text-success" : "bg-[#fff1f2] text-error"}`}>{exportMessage.text}</p> : null}
 
                 <div className="mt-5 border-t border-border pt-4">
-                  <p className="text-xs font-bold uppercase text-accent">Save academic information</p>
+                  <p className="text-xs font-bold uppercase text-accent">Privacy and consent</p>
                   <div className="mt-2 space-y-1 text-xs leading-5 text-muted">
                     <p><span className="font-semibold text-main">Collected:</span> {STUDENT_PRIVACY_NOTICE.collection}</p>
                     <p><span className="font-semibold text-main">Purpose:</span> {STUDENT_PRIVACY_NOTICE.purpose}</p>
@@ -408,8 +435,6 @@ export function CoverEditor() {
                     <input type="checkbox" checked={submissionConsent} onChange={(event) => setSubmissionConsent(event.target.checked)} className="mt-0.5 size-5 shrink-0 accent-primary" />
                     I understand and consent to sending this academic information to the application database.
                   </label>
-                  <Button type="button" variant="outline" className="mt-3 w-full" disabled={submissionBusy} onClick={() => void saveSubmission()}>{submissionBusy ? <LoaderCircle className="size-4 animate-spin" /> : null}Save submission</Button>
-                  {submissionMessage ? <p role="status" className={`mt-3 rounded-md px-3 py-2 text-xs font-medium ${submissionMessage.type === "success" ? "bg-[#ecfdf3] text-success" : "bg-[#fff1f2] text-error"}`}>{submissionMessage.text}</p> : null}
                 </div>
               </div>
               <p className="mt-3 text-xs leading-5 text-muted">This is a preview, not the exported final document. Optional values remain intentionally omitted.</p>

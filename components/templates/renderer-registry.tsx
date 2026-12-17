@@ -10,6 +10,7 @@ import { UhGroup } from "./renderers/uh-group";
 import { UhAcademicFormal } from "./renderers/uh-academic-formal";
 import { UhEditorial } from "./renderers/uh-editorial";
 import { UhGrid } from "./renderers/uh-grid";
+import { UhExecutiveAcademic, UhMinimalEditorial, UhCorporateResearch, UhModernEngineering } from "./renderers/uh-professional-themes";
 import { EwuUniversity } from "./university/ewu/ewu-university";
 import { BracuUniversity } from "./university/bracu/bracu-university";
 import { NsuUniversity } from "./university/nsu/nsu-university";
@@ -34,6 +35,10 @@ export const templateRendererRegistry: Record<string, CoverTemplateRenderer> = {
   "uh-academic-formal": UhAcademicFormal,
   "uh-editorial": UhEditorial,
   "uh-grid": UhGrid,
+  "uh-executive-academic": UhExecutiveAcademic,
+  "uh-minimal-editorial": UhMinimalEditorial,
+  "uh-corporate-research": UhCorporateResearch,
+  "uh-modern-engineering": UhModernEngineering,
   "ewu-university": EwuUniversity,
   "bracu-university": BracuUniversity,
   "nsu-university": NsuUniversity,

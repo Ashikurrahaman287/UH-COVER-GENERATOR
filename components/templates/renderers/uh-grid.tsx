@@ -1,12 +1,13 @@
 import { CoverPage } from "../cover-page";
 import { formatCoverDate, type CoverTemplateData } from "@/lib/cover-template-types";
+import { TemplateLogo } from "../template-logo";
 
 export function UhGrid({ data }: { data: CoverTemplateData }) {
   return (
     <CoverPage data={data} className="bg-white px-[16mm] py-[14mm]">
       <div className="h-full border-[1pt] border-[#9aa8b8]">
         <header className="flex h-[34mm] items-center justify-between border-b-[1pt] border-[#9aa8b8] px-[8mm]">
-          <div>{data.universityLogoUrl ? <img src={data.universityLogoUrl} alt="" className="h-16 w-16 object-contain" /> : null}</div>
+          <div><TemplateLogo data={data} /></div>
           <div className="text-right"><p className="text-[14pt] font-bold uppercase">{data.universityName}</p>{data.department ? <p className="mt-1 text-[9pt]">{data.department}</p> : null}</div>
         </header>
         <main className="px-[10mm] py-[12mm]">

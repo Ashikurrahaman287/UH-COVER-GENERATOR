@@ -17,7 +17,7 @@
 | Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
 | Completed Tasks | 11 |
-| Current Task | Task 14 — Privacy, Security and Data Protection |
+| Current Task | Task 14.5 — Export Submission, Privacy UI, Universal Logo Support and Professional Themes |
 | Next Development Task | Task 15 — Complete Testing and Quality Assurance (not started) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
@@ -63,6 +63,7 @@ Do not count a drafted document as a completed application development task.
 
 - [ ] Task 13 — Submission Management, Search and Filters (implemented locally; live credentials pending)
 - [ ] Task 14 — Privacy, Security and Data Protection (local audit/hardening complete; live verification pending)
+- [ ] Task 15 — Complete Testing and Quality Assurance (local QA complete; live/browser blockers remain)
 
 ---
 

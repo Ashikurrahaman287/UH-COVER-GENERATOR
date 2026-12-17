@@ -1,5 +1,6 @@
 import { CoverPage } from "../cover-page";
 import { formatCoverDate, type CoverTemplateData } from "@/lib/cover-template-types";
+import { TemplateLogo } from "../template-logo";
 
 export function UhAcademicFormal({ data }: { data: CoverTemplateData }) {
   return (
@@ -7,7 +8,7 @@ export function UhAcademicFormal({ data }: { data: CoverTemplateData }) {
       <div className="h-full border-[3pt] border-[#4a88d8] p-[3mm]">
         <div className="h-full border-[1.5pt] border-[#9bc1ed] bg-[#eceae2]/95 px-[12mm] py-[10mm] text-center">
           <div className="mx-auto grid h-[22mm] w-[32mm] place-items-center border border-dashed border-slate-400 bg-white/30 text-[8pt] uppercase tracking-[0.12em] text-slate-400">
-            {data.universityLogoUrl ? <img src={data.universityLogoUrl} alt="" className="h-full w-full object-contain p-2" /> : "Logo here"}
+            {data.universityLogoUrl ? <TemplateLogo data={data} className="h-full w-full p-2" /> : null}
           </div>
           <p className="mt-[10mm] text-[16pt] font-bold uppercase leading-tight text-slate-900">{data.universityName}</p>
           {data.department ? <p className="mt-[3mm] text-[10.5pt] uppercase tracking-[0.08em]">Department of {data.department}</p> : null}

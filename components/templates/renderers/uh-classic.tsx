@@ -1,12 +1,13 @@
 import { CoverPage } from "../cover-page";
 import { formatCoverDate, type CoverTemplateData } from "@/lib/cover-template-types";
+import { TemplateLogo } from "../template-logo";
 
 export function UhClassic({ data }: { data: CoverTemplateData }) {
   return (
     <CoverPage data={data} className="uh-classic px-[18mm] py-[18mm] text-center">
       <div className="flex h-full flex-col">
         <header>
-          {data.universityLogoUrl ? <img src={data.universityLogoUrl} alt="" className="mx-auto mb-4 h-20 w-20 object-contain" /> : null}
+          <TemplateLogo data={data} className="mx-auto mb-4 h-20 w-20" />
           <p className="text-[18pt] font-bold leading-tight">{data.universityName}</p>
           {data.department ? <p className="mt-2 text-[12pt]">{data.department}</p> : null}
         </header>
