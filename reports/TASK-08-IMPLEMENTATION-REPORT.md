@@ -158,7 +158,15 @@ EWU + UH Classic selection was verified with:
 - Mobile viewport rendering
 - No unintended horizontal overflow in the browser test viewport
 
-At the browser test's 375px requested viewport, the active embedded page reported `innerWidth=295`, `scrollWidth=280`, and `clientWidth=280`; no horizontal overflow was observed relative to the embedded viewport.
+Viewport automation passed at:
+
+- 320px: `scrollWidth = 305`, `clientWidth = 305`
+- 375px: `scrollWidth = 360`, `clientWidth = 360`
+- 768px: `scrollWidth = 753`, `clientWidth = 753`
+- 1024px: `scrollWidth = 1009`, `clientWidth = 1009`
+- 1440px: `scrollWidth = 1425`, `clientWidth = 1425`
+
+No unintended horizontal overflow was observed.
 
 ## 12. Screenshots
 
@@ -173,9 +181,9 @@ At the browser test's 375px requested viewport, the active embedded page reporte
 |---|---|
 | `npm test` | Passed; 45 tests passed |
 | `npm run typecheck` | Passed |
-| `npm run lint` | Pending final rerun |
-| `npm run build` | Pending final rerun |
-| `git diff --check` | Pending final rerun |
+| `npm run lint` | Passed with 6 existing optional-logo `<img>` warnings; no errors |
+| `npm run build` | Passed; `/create` and template routes prerendered |
+| `git diff --check` | Passed |
 
 ## 14. Known Limitations
 

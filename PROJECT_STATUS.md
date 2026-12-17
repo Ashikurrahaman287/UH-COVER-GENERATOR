@@ -16,9 +16,9 @@
 | Organization | Undergraduate Hub |
 | Project Phase | Core Product Foundation |
 | Total Development Tasks | 14 |
-| Completed Tasks | 7 |
-| Current Task | Task 07 — University-Specific Templates |
-| Next Development Task | Task 08 — Cover Information Editor (awaiting owner approval) |
+| Completed Tasks | 8 |
+| Current Task | Task 08 — Cover Information Editor |
+| Next Development Task | Task 09 — Live A4 Preview Engine (awaiting owner approval) |
 | Frontend | Next.js + TypeScript |
 | Backend | Supabase |
 | Database | Supabase PostgreSQL |
@@ -27,7 +27,7 @@
 
 ## 2. Overall Progress
 
-**Current progress: 7 / 14 development tasks completed.**
+**Current progress: 8 / 14 development tasks completed.**
 
 The documentation preparation process is separate from the 14 development tasks.
 
@@ -50,7 +50,7 @@ Do not count a drafted document as a completed application development task.
 - [x] Task 05 — Template Management System
 - [x] Task 06 — Universal Cover Templates
 - [x] Task 07 — University-Specific Templates
-- [ ] Task 08 — Cover Information Editor
+- [x] Task 08 — Cover Information Editor
 - [ ] Task 09 — Live A4 Preview Engine
 - [ ] Task 10 — PDF, PNG & Print Export
 
@@ -312,6 +312,22 @@ Known issues: Official university formatting guidelines and permitted logos were
 
 ---
 
+### Task 08 — Cover Information Editor
+
+Status: Completed
+
+Completion date: 2026-12-17
+
+Implementation summary: Added the frontend Cover Information Editor at `/create`, centralized Zod/RHF data contract, university/template selection display, required and optional fields, group-member handling, validation, and an in-memory preview-ready completion state.
+
+Files changed: `lib/cover-information.ts`, `app/create/cover-editor.tsx`, `app/create/page.tsx`, `app/universities/university-directory.tsx`, `app/templates/template-gallery.tsx`, `tests/cover-information.test.ts`, `PROJECT_STATUS.md`, and `reports/TASK-08-IMPLEMENTATION-REPORT.md`.
+
+Tests performed: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`, `git diff --check`, editor validation tests, and Playwright desktop/mobile/validation/group checks.
+
+Known issues: Live A4 preview, PDF/PNG/print export, Supabase storage, and production submission remain deferred. No academic form values are persisted.
+
+---
+
 ## 8. Known Issues
 
 1. **High:** Supabase project selection, client setup, migrations, RLS, and submission storage remain absent and require explicit owner infrastructure approval.
@@ -347,6 +363,7 @@ Add a new entry after each completed task.
 | 2026-12-17 | Task 05 — Template Management System | Completed | Central template registry, pure utilities, responsive gallery, coming-soon statuses, selection handoff contract, tests, and screenshots implemented; Task 06 awaiting owner approval |
 | 2026-12-17 | Task 06 — Universal Cover Templates | Completed | Six genuine A4 React/CSS renderers, keyed renderer registry, real gallery previews, sample preview routes, tests, and screenshots implemented; Task 07 awaiting owner approval |
 | 2026-12-17 | Task 07 — University-Specific Templates | Completed | Ten UH-designed university-oriented A4 renderers, central university registry, gallery university filtering/search, preview routes, tests, and screenshots implemented; Task 08 awaiting owner approval |
+| 2026-12-17 | Task 08 — Cover Information Editor | Completed | React Hook Form/Zod cover editor, centralized data contract, validation, group-member handling, in-memory completion state, tests, screenshots, and final quality gates implemented; Task 09 awaiting owner approval |
 
 Keep historical entries. Do not overwrite previous session records.
 

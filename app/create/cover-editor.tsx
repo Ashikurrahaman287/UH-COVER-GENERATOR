@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import Link from "next/link";
 import { CheckCircle2, Plus, Trash2 } from "lucide-react";
@@ -24,23 +24,39 @@ function makeMemberId() {
   return `member-${memberCounter}`;
 }
 
-export function CoverEditor() {
-  const [mounted, setMounted] = useState(false);
-  const [universityId, setUniversityId] = useState<string | null>(null);
-  const [templateId, setTemplateId] = useState<string | null>(null);
-  const [otherUniversityName, setOtherUniversityName] = useState("");
-  const [completed, setCompleted] = useState<CoverInformation | null>(null);
+function subscribeSelection(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
 
-  useEffect(() => {
-    setUniversityId(sessionStorage.getItem("uh-university-selection"));
-    setTemplateId(sessionStorage.getItem("uh-template-selection"));
-    setOtherUniversityName(sessionStorage.getItem("uh-other-university") ?? "");
-    setMounted(true);
-  }, []);
+function getUniversitySelection() {
+  return sessionStorage.getItem("uh-university-selection");
+}
+
+function getTemplateSelection() {
+  return sessionStorage.getItem("uh-template-selection");
+}
+
+function getOtherUniversityName() {
+  return sessionStorage.getItem("uh-other-university") ?? "";
+}
+
+function getServerSelection() {
+  return null;
+}
+
+export function CoverEditor() {
+  const universityId = useSyncExternalStore(subscribeSelection, getUniversitySelection, getServerSelection);
+  const templateId = useSyncExternalStore(subscribeSelection, getTemplateSelection, getServerSelection);
+  const otherUniversityName = useSyncExternalStore(subscribeSelection, getOtherUniversityName, getServerSelection);
+
+  const [completed, setCompleted] = useState<CoverInformation | null>(null);
+  const [groupSubmissionEnabled, setGroupSubmissionEnabled] = useState(false);
+
 
   const selection = getSelectionDisplay(universityId, templateId);
   const displayUniversityName = universityId === "other"
-    ? (otherUniversityName.trim() || "Other University")
+    ? (otherUniversityName?.trim() || "Other University")
     : selection.universityName;
   const selectionCompatible = isTemplateCompatible(selection.template, universityId);
 
@@ -64,13 +80,12 @@ export function CoverEditor() {
       instructorDesignation: "",
       submissionDate: "",
       additionalInformation: "",
-      groupSubmission: selection.template?.id === "uh-group",
+      groupSubmission: false,
       groupMembers: [{ memberId: "member-1", name: "", studentId: "", representative: true }],
     },
   });
 
   useEffect(() => {
-    if (!mounted) return;
     form.reset({
       universityId: universityId ?? "",
       universityName: displayUniversityName,
@@ -92,14 +107,13 @@ export function CoverEditor() {
       groupSubmission: form.getValues("groupSubmission"),
       groupMembers: form.getValues("groupMembers"),
     });
-  }, [mounted, universityId, templateId, displayUniversityName, selection.universityAcronym, form]);
+  }, [universityId, templateId, displayUniversityName, selection.universityAcronym, form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
     name: "groupMembers",
   });
 
-  const groupSubmission = form.watch("groupSubmission");
 
   function setRepresentative(index: number) {
     const members = form.getValues("groupMembers");
@@ -129,10 +143,6 @@ export function CoverEditor() {
 
   function submitCurrentValues() {
     onSubmit(form.getValues());
-  }
-
-  if (!mounted) {
-    return <main className="min-h-[calc(100vh-4rem)] bg-background" aria-busy="true" />;
   }
 
   if (!universityId || !templateId || !selection.template || !selectionCompatible) {
@@ -218,9 +228,9 @@ export function CoverEditor() {
             </section>
 
             <section className="rounded-lg border border-border bg-surface p-5 sm:p-6" aria-labelledby="group-heading">
-              <div className="flex items-start justify-between gap-4"><div><h2 id="group-heading" className="text-lg font-semibold text-main">Group Submission</h2><p className="mt-1 text-sm text-muted">Enable this for an assignment submitted by multiple students.</p></div><label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-main"><input type="checkbox" {...form.register("groupSubmission")} className="size-5 accent-primary" />Group submission</label></div>
+              <div className="flex items-start justify-between gap-4"><div><h2 id="group-heading" className="text-lg font-semibold text-main">Group Submission</h2><p className="mt-1 text-sm text-muted">Enable this for an assignment submitted by multiple students.</p></div><label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-main"><input type="checkbox" checked={groupSubmissionEnabled} onChange={(event) => { setGroupSubmissionEnabled(event.target.checked); form.setValue("groupSubmission", event.target.checked, { shouldDirty: true, shouldValidate: true }); }} className="size-5 accent-primary" />Group submission</label></div>
 
-              {groupSubmission ? (
+              {groupSubmissionEnabled ? (
                 <div className="mt-5">
                   {form.formState.errors.groupMembers?.message ? <FormError className="mb-3">{form.formState.errors.groupMembers.message}</FormError> : null}
                   <div className="space-y-3">{fields.map((field, index) => (
