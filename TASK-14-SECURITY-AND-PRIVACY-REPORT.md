@@ -22,7 +22,7 @@
 
 - No distributed/serverless rate limiting is implemented; in-memory variables would reset across invocations and are not suitable.
 - Task 11 migration grants submission RPC only to `service_role`; its live RPC/RLS behavior remains unverified.
-- Consent/privacy policy state is not currently stored in the Task 11 RPC/schema; a prepared local migration is included but not applied or wired to the RPC.
+- Consent/privacy policy persistence is implemented in prepared migrations 003/004 and API/RPC wiring, but not applied or live-verified; old rows remain nullable and are not backfilled.
 - Retention period and deletion/correction workflow are not operationally approved or implemented.
 - No production monitoring or alerting is implemented.
 - Live JWT email claim format, RLS behavior, OTP provisioning, and Auth settings remain project-dependent and unverified.
@@ -58,7 +58,7 @@ Only the three allowlist emails are accepted. OTP request uses `shouldCreateUser
 
 ## 6. RLS and Migration Review
 
-Task 11 enables RLS on submission/member/reference tables. Task 12 migration uses authenticated allowlist SELECT policies and no public submission policy. Task 14 privacy migration is prepared only. Exact migration order: Task 11, Task 12, then a future RPC-update migration for consent fields followed by Task 14 privacy migration as appropriate. Do not apply automatically.
+Task 11 enables RLS on submission/member/reference tables. Task 12 migration uses authenticated allowlist SELECT policies and no public submission policy. Task 14 privacy migration is prepared only. Migration order: Task 11 (001), Task 12 (002), Task 14 consent columns (003), then Task 14 consent RPC (004). Migration 003 must precede 004 because 004 inserts into the consent columns. Do not apply automatically. Old rows remain nullable and are not backfilled or falsely marked as accepted.
 
 ## 7. Environment and Secrets
 
@@ -81,17 +81,31 @@ CSP should not be tightened further until Next.js output and legitimate exports/
 
 Reviewed application routes do not print OTPs, payloads or secrets. Raw database errors are not returned. Recommended monitoring: submission failures, 413/429 events, OTP/auth failures, unauthorized admin attempts, database/RPC errors, and unexpected 500s; without paid tooling and explicit approval.
 
-## 10. Tests
+## 10. Tests and Gates
 
-- Full `npm test` run: 82 tests passed after privacy/header/request-origin changes.
-- Added security header, env separation/template, and same-origin request tests.
+- `npm test`: 88 passed.
+- `npm run typecheck`: passed.
+- `npm run lint`: 0 errors and 9 existing template `<img>` warnings.
+- `npm run build`: passed.
+- `git diff --check`: passed.
+- Added consent/RPC static tests, privacy policy tests, security header/env tests, and same-origin request tests.
 - Automated tests do not prove live RLS, OTP, JWT, or database behavior.
+
+## Changed Files for Consent Persistence
+
+- `app/api/submissions/route.ts`
+- `lib/submission-api.ts`
+- `supabase/migrations/202612170003_task14_privacy_consent.sql`
+- `supabase/migrations/202612170004_task14_consent_rpc.sql`
+- `tests/submission-api.test.ts`
+- `tests/consent-rpc-migration.test.ts`
+- `TASK-14-SECURITY-AND-PRIVACY-REPORT.md`
 
 ## 11. Remaining Live Supabase and Vercel Requirements
 
 - Selected non-production Supabase project URL/publishable/server key.
-- Apply and test migrations in an explicit non-production project.
-- Update and test Task 11 RPC for consent fields if the owner approves persistence.
+- Apply migrations 001–004 in order in an explicit non-production project.
+- Test the 004 consent RPC, consent columns, old-row null behavior, idempotency, and service-role-only execution.
 - Provision allowlisted Auth identities and configure/test Email OTP.
 - Verify JWT email claims and RLS for admins/unauthorized/anon.
 - Approve/purchase/configure persistent distributed rate limiting.

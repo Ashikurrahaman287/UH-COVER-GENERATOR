@@ -10,6 +10,5 @@ comment on column public.cover_submissions.privacy_policy_version is
 comment on column public.cover_submissions.consent_at is
   'Server-side timestamp when submission consent was accepted.';
 
--- Existing Task 11 RPC must be updated in a follow-up migration to populate
--- these columns from validated API payload/server time. The Task 14 migration
--- intentionally does not claim the RPC or live database is updated.
+-- Migration 202612170004_task14_consent_rpc.sql updates the RPC to populate
+-- these columns from validated API consent/version arguments and server time.
