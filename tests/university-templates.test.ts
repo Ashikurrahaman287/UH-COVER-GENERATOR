@@ -36,11 +36,16 @@ test("all university references resolve to stable directory IDs", () => {
   assert.deepEqual(validateUniversityTemplateRegistry(), []);
 });
 
-test("every university has at least one available template", () => {
+test("only the ten preserved universities have dedicated available templates", () => {
+  const priorityIds = ["ewu", "bracu", "nsu", "aiub", "iub", "uiu", "du", "bup", "ju", "jnu"];
   for (const university of universities.filter((item) => item.kind === "university")) {
     const matches = getUniversityTemplatesByUniversityId(university.id);
-    assert.equal(matches.length >= 1, true);
-    assert.equal(matches.every((template) => template.status === "available"), true);
+    if (priorityIds.includes(university.id)) {
+      assert.equal(matches.length, 1);
+      assert.equal(matches[0].status, "available");
+    } else {
+      assert.equal(matches.length, 0);
+    }
   }
 });
 

@@ -27,6 +27,19 @@ It also includes Universal and Other University options.
 
 No record claims official university endorsement or specialized template compliance. All initial specialized template statuses are `coming-soon`.
 
+## 3.1 UGC Expansion
+
+The centralized directory has been expanded to the UGC public, private and international university listings:
+
+- 61 public university records.
+- 117 private university records.
+- 3 international university records.
+- 181 unique university records total.
+- 10 preserved priority university IDs with existing specialized UH templates.
+- Universal and Other University remain separate non-directory workflow options.
+
+Records without a usable UGC website value keep `officialWebsite` and `website` as `undefined`. Missing values are not replaced with guessed domains. UGC detail URLs remain the source references.
+
 ## 4. Search
 
 Search normalizes leading/trailing whitespace and repeated whitespace, ignores letter case, and matches names, acronyms, and aliases.
