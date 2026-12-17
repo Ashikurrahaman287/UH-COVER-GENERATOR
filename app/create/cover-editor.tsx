@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import Link from "next/link";
-import { CheckCircle2, Plus, Trash2, Users } from "lucide-react";
+import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { FormError, FormLabel, Input, Textarea } from "@/components/ui/form";
@@ -92,7 +92,7 @@ export function CoverEditor() {
       groupSubmission: form.getValues("groupSubmission"),
       groupMembers: form.getValues("groupMembers"),
     });
-  }, [mounted, universityId, templateId, displayUniversityName, selection.universityAcronym]);
+  }, [mounted, universityId, templateId, displayUniversityName, selection.universityAcronym, form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -172,8 +172,6 @@ export function CoverEditor() {
     );
   }
 
-  const fieldError = (name: keyof CoverInformationInput) => form.formState.errors[name]?.message;
-
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-background py-10 sm:py-14">
       <Container>
@@ -229,7 +227,7 @@ export function CoverEditor() {
                     <div key={field.id} className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-[minmax(180px,1fr)_minmax(140px,0.7fr)_auto_auto] sm:items-end">
                       <div><FormLabel htmlFor={`member-name-${index}`}>Member Name *</FormLabel><Input id={`member-name-${index}`} {...form.register(`groupMembers.${index}.name`)} />{form.formState.errors.groupMembers?.[index]?.name ? <FormError className="mt-1">{form.formState.errors.groupMembers[index]?.name?.message}</FormError> : null}</div>
                       <div><FormLabel htmlFor={`member-id-${index}`}>Student ID *</FormLabel><Input id={`member-id-${index}`} {...form.register(`groupMembers.${index}.studentId`)} />{form.formState.errors.groupMembers?.[index]?.studentId ? <FormError className="mt-1">{form.formState.errors.groupMembers[index]?.studentId?.message}</FormError> : null}</div>
-                      <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-main"><input type="radio" name="representative" checked={form.watch(`groupMembers.${index}.representative`)} onChange={() => setRepresentative(index)} />Representative</label>
+                      <label className="flex min-h-11 items-center gap-2 text-sm font-medium text-main"><input type="radio" name="representative" checked={fields[index]?.representative} onChange={() => setRepresentative(index)} />Representative</label>
                       <Button type="button" variant="outline" size="icon" aria-label={`Remove member ${index + 1}`} disabled={fields.length === 1} onClick={() => remove(index)}><Trash2 className="size-4" aria-hidden="true" /></Button>
                     </div>
                   ))}</div>

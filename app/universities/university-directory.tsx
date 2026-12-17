@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Building2,
   Check,
@@ -17,6 +18,7 @@ import {
 } from "@/lib/universities";
 
 export function UniversityDirectory() {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [otherName, setOtherName] = useState("");
@@ -62,14 +64,14 @@ export function UniversityDirectory() {
       window.sessionStorage.setItem("uh-other-university", trimmedName);
       setOtherError("");
       setStatusMessage(`Selection saved for this workflow: ${trimmedName}.`);
-      window.location.assign("/templates");
+      router.push("/templates");
       return;
     }
 
     window.sessionStorage.setItem("uh-university-selection", selected.id);
     window.sessionStorage.removeItem("uh-other-university");
     setStatusMessage(`Selection saved for this workflow: ${selected.name}.`);
-    window.location.assign("/templates");
+    router.push("/templates");
   }
 
   return (
