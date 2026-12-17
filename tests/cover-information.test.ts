@@ -8,6 +8,7 @@ import {
 } from "../lib/cover-information.ts";
 import { findTemplateById } from "../lib/templates.ts";
 import { toLivePreviewData } from "../lib/live-preview-data.ts";
+import { universities } from "../lib/universities.ts";
 
 function validInformation() {
   return {
@@ -168,6 +169,19 @@ test("live preview uses useful placeholders for incomplete values", () => {
   assert.equal(data.title, "Assignment Title");
   assert.equal(data.studentName, "Student Name");
   assert.equal(data.groupMembers, undefined);
+});
+
+test("live preview and completion use the same converter for real values", () => {
+  const parsed = coverInformationSchema.parse({
+    ...validInformation(),
+    groupSubmission: true,
+    groupMembers: [{ memberId: "m1", name: "Member One", studentId: "000001", representative: true }],
+  });
+  const university = universities.find((item) => item.id === parsed.universityId)!;
+  const completed = toCoverTemplateData(parsed);
+  const live = toLivePreviewData(parsed, university.name, university.shortName);
+
+  assert.deepEqual(live, completed);
 });
 
 test("live preview preserves representative and group member values", () => {
