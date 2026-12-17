@@ -34,7 +34,7 @@ Defects found and corrected:
 
 ## 3. Shared Data Contract Verification
 
-The shared conversion is implemented in `lib/cover-information.ts` and `lib/live-preview-data.ts`.
+Completion and live preview converge on `toCoverTemplateData()` in `lib/cover-information.ts`. `lib/live-preview-data.ts` supplies placeholder-safe live input, then delegates final renderer conversion to `toCoverTemplateData()`.
 
 It preserves:
 
@@ -58,12 +58,13 @@ Incomplete values receive useful preview placeholders. Hidden group data becomes
 The editor uses:
 
 - `useWatch` from React Hook Form for live form values.
-- `toLivePreviewData()` as the preview-only transformation boundary.
+- `toLivePreviewData()` to prepare placeholder-safe live input.
+- `toCoverTemplateData()` for the actual shared renderer conversion used by live preview and completion.
 - `TemplatePreview` for renderer lookup and A4 scaling.
 - `templateRendererRegistry` for Universal and university-specific renderers.
 - The existing `/templates/[templateId]` route for sample and preview inspection.
 
-No preview-only competing data model was introduced.
+No preview-only competing renderer data model was introduced.
 
 ## 5. A4 Dimensions and Scaling
 
@@ -98,35 +99,34 @@ Mobile:
 
 ## 7. Live Browser Verification
 
-Verified:
+Actual browser/UI verification:
 
-- Student name updates.
-- Course title updates.
-- Assignment title updates.
-- Bangla text rendering.
-- Department and submission values update.
-- Group mode adds and removes member values.
-- Representative state is preserved in preview data.
-- EWU university-specific preview selection.
-- BRACU university-specific preview selection.
-- Template switching to UH Modern preserves values.
-- Mobile Preview tab opens the live A4 page.
-- Missing selections show the recovery state.
+- UH Group enabled successfully and accepted two members: the preview showed both members.
+- Representative switching showed the second member marked representative in the UH Group preview.
+- Disabling UH Group removed `GROUP MEMBERS` and member names from the preview.
+- A one-member UH Group was accepted; direct browser/member controls reached 10 members for the maximum-group check.
+- The in-editor `Switch template` control switched UH Classic to UH Modern and EWU Cover while preserving department, student, course, and title values.
+- EWU and BRACU university-specific selections rendered their selected contexts and preserved entered values.
+- Student name, course title, assignment title, department, and Bangla text updated live.
+- Mobile Preview tab opened the live A4 preview and switching back to Edit preserved the department field without a reload.
+- Missing/invalid template selection returned the selection-needed recovery state.
 
 ## 8. Responsive Testing
 
 Browser automation passed with no unintended horizontal overflow:
 
-- 320px: `scrollWidth = 305`, `clientWidth = 305`
-- 375px: `scrollWidth = 360`, `clientWidth = 360`
-- 768px: `scrollWidth = 753`, `clientWidth = 753`
-- 1024px: `scrollWidth = 1009`, `clientWidth = 1009`
-- 1440px: `scrollWidth = 1425`, `clientWidth = 1425`
+| Requested viewport width | Document/scroll width | Client width | Overflow |
+|---:|---:|---:|---|
+| 320px | 305px | 305px | No |
+| 375px | 360px | 360px | No |
+| 768px | 753px | 753px | No |
+| 1024px | 1009px | 1009px | No |
+| 1440px | 1425px | 1425px | No |
 
 ## 9. Automated Test Results
 
-- `npm test`: 49 tests passed.
-- Added live placeholder and representative/group preview converter tests.
+- `npm test`: 50 tests passed.
+- Added live placeholder, representative/group preview, and live/completion converter parity tests.
 - Existing Task 01–08 tests remain covered and passed.
 - Renderer registry, hidden-group, Unicode, date, and compatibility tests passed.
 
@@ -134,9 +134,9 @@ Browser automation passed with no unintended horizontal overflow:
 
 | Check | Result |
 |---|---|
-| `npm test` | Passed; 49 tests passed |
+| `npm test` | Passed; 50 tests passed |
 | `npm run typecheck` | Passed |
-| `npm run lint` | Passed with 6 existing `<img>` warnings; no errors |
+| `npm run lint` | Passed with 6 existing optional-logo `<img>` warnings; no errors |
 | `npm run build` | Passed; `/create` and template routes prerendered |
 | `git diff --check` | Passed |
 
@@ -160,6 +160,8 @@ The live preview remains frontend-only:
 - No localStorage academic form storage
 - No academic form values in sessionStorage
 - No student information console logging
+
+Source inspection confirmed `/create` sessionStorage reads/writes are limited to stable university/template selection IDs and the custom Other University name. Live preview and form completion do not call an API, URL, localStorage, or console logging API.
 
 Session storage remains limited to stable university/template selection IDs and an Other University display name.
 

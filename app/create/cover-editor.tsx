@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import Link from "next/link";
 import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { FormError, FormLabel, Input, Textarea } from "@/components/ui/form";
-import { academicCategories } from "@/lib/templates";
+import { academicCategories, coverTemplates } from "@/lib/templates";
 import { TemplatePreview } from "@/components/templates/template-preview";
 import { toLivePreviewData } from "@/lib/live-preview-data";
 import {
@@ -26,42 +26,40 @@ function makeMemberId() {
   return `member-${memberCounter}`;
 }
 
-function subscribeSelection(callback: () => void) {
-  window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
-}
-
-function getUniversitySelection() {
-  return sessionStorage.getItem("uh-university-selection");
-}
-
-function getTemplateSelection() {
-  return sessionStorage.getItem("uh-template-selection");
-}
-
-function getOtherUniversityName() {
-  return sessionStorage.getItem("uh-other-university") ?? "";
-}
-
-function getServerSelection() {
-  return null;
-}
-
 export function CoverEditor() {
-  const universityId = useSyncExternalStore(subscribeSelection, getUniversitySelection, getServerSelection);
-  const templateId = useSyncExternalStore(subscribeSelection, getTemplateSelection, getServerSelection);
-  const otherUniversityName = useSyncExternalStore(subscribeSelection, getOtherUniversityName, getServerSelection);
+  const [universityId, setUniversityId] = useState<string | null>(null);
+  const [otherUniversityName, setOtherUniversityName] = useState("");
+  const [currentTemplateId, setCurrentTemplateId] = useState("");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      const nextUniversityId = sessionStorage.getItem("uh-university-selection");
+      const nextTemplateId = sessionStorage.getItem("uh-template-selection");
+      setUniversityId(nextUniversityId);
+      setOtherUniversityName(sessionStorage.getItem("uh-other-university") ?? "");
+      setCurrentTemplateId(nextTemplateId ?? "");
+      setMounted(true);
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, []);
 
   const [completed, setCompleted] = useState<CoverInformation | null>(null);
   const [groupSubmissionEnabled, setGroupSubmissionEnabled] = useState(false);
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
 
 
-  const selection = getSelectionDisplay(universityId, templateId);
+  const selection = getSelectionDisplay(universityId, currentTemplateId);
   const displayUniversityName = universityId === "other"
     ? (otherUniversityName?.trim() || "Other University")
     : selection.universityName;
   const selectionCompatible = isTemplateCompatible(selection.template, universityId);
+  const compatibleTemplates = coverTemplates.filter((template) =>
+    template.status === "available" && (
+      template.scope === "universal" ||
+      (universityId && template.supportedUniversityIds?.includes(universityId))
+    ),
+  );
 
   const form = useForm<CoverInformationInput>({
     mode: "onBlur",
@@ -69,7 +67,7 @@ export function CoverEditor() {
       universityId: universityId ?? "",
       universityName: displayUniversityName,
       universityAcronym: universityId === "other" ? "Other" : selection.universityAcronym,
-      templateId: templateId ?? "",
+      templateId: currentTemplateId,
       department: "",
       category: "Assignment",
       coverTitle: "",
@@ -93,7 +91,7 @@ export function CoverEditor() {
       universityId: universityId ?? "",
       universityName: displayUniversityName,
       universityAcronym: universityId === "other" ? "Other" : selection.universityAcronym,
-      templateId: templateId ?? "",
+      templateId: currentTemplateId,
       department: form.getValues("department"),
       category: form.getValues("category"),
       coverTitle: form.getValues("coverTitle"),
@@ -110,7 +108,7 @@ export function CoverEditor() {
       groupSubmission: form.getValues("groupSubmission"),
       groupMembers: form.getValues("groupMembers"),
     });
-  }, [universityId, templateId, displayUniversityName, selection.universityAcronym, form]);
+  }, [universityId, currentTemplateId, displayUniversityName, selection.universityAcronym, form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -155,7 +153,17 @@ export function CoverEditor() {
     onSubmit(form.getValues());
   }
 
-  if (!universityId || !templateId || !selection.template || !selectionCompatible) {
+  function switchTemplate(nextTemplateId: string) {
+    setCurrentTemplateId(nextTemplateId);
+    sessionStorage.setItem("uh-template-selection", nextTemplateId);
+    form.setValue("templateId", nextTemplateId, { shouldDirty: true });
+  }
+
+  if (!mounted) {
+    return <main className="min-h-[calc(100vh-4rem)] bg-background" aria-busy="true" />;
+  }
+
+  if (!universityId || !currentTemplateId || !selection.template || !selectionCompatible) {
     return (
       <main className="min-h-[calc(100vh-4rem)] bg-background py-10 sm:py-14">
         <Container>
@@ -204,7 +212,7 @@ export function CoverEditor() {
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg border border-border bg-surface p-4"><p className="text-xs font-bold uppercase text-muted">University</p><p className="mt-1 text-sm font-semibold text-main">{displayUniversityName}</p>{selection.universityAcronym ? <p className="mt-1 text-xs text-muted">{selection.universityAcronym}</p> : null}</div>
-            <div className="rounded-lg border border-border bg-surface p-4"><p className="text-xs font-bold uppercase text-muted">Template</p><p className="mt-1 text-sm font-semibold text-main">{selection.template.name}</p>{selection.template.scope === "university-specific" ? <p className="mt-1 text-xs text-muted">UH-designed university-oriented template — not official</p> : null}</div>
+            <div className="rounded-lg border border-border bg-surface p-4"><p className="text-xs font-bold uppercase text-muted">Template</p><p className="mt-1 text-sm font-semibold text-main">{selection.template.name}</p>{selection.template.scope === "university-specific" ? <p className="mt-1 text-xs text-muted">UH-designed university-oriented template — not official</p> : null}<label htmlFor="template-switch" className="mt-3 block text-xs font-semibold text-main">Switch template</label><select id="template-switch" value={currentTemplateId} onChange={(event) => switchTemplate(event.target.value)} className="mt-1 min-h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-main">{compatibleTemplates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</select></div>
           </div>
 
           <div className="mt-6 grid grid-cols-2 rounded-lg border border-border bg-surface p-1 lg:hidden" role="tablist" aria-label="Editor view">
@@ -280,7 +288,7 @@ export function CoverEditor() {
               </div>
               <div className="overflow-auto rounded-md bg-[#e9eef4] p-3">
                 <div className="mx-auto w-fit min-w-fit">
-                  <TemplatePreview templateId={templateId ?? ""} data={previewData} scale={mobileView === "preview" ? 0.32 : 0.52} />
+                  <TemplatePreview templateId={currentTemplateId} data={previewData} scale={mobileView === "preview" ? 0.32 : 0.52} />
                 </div>
               </div>
               <p className="mt-3 text-xs leading-5 text-muted">This is a preview, not the exported final document. Optional values remain intentionally omitted.</p>
