@@ -2,7 +2,7 @@
 
 This file is the authoritative entry point for AI agents in this repository.
 
-Before starting a task:
+Before starting a task: UH-COVER
 
 1. Read `AGENTS.md`.
 2. Read `README.md`.
