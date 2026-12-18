@@ -54,6 +54,9 @@ export function CoverEditor() {
   const [exportBusy, setExportBusy] = useState<"pdf" | "png" | "print" | null>(null);
   const [exportMessage, setExportMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [submissionConsent, setSubmissionConsent] = useState(false);
+  const [exportConsentOpen, setExportConsentOpen] = useState(false);
+  const [pendingExportKind, setPendingExportKind] = useState<"pdf" | "png" | null>(null);
+  const [exportConsentChecked, setExportConsentChecked] = useState(false);
   const [uploadedLogoUrl, setUploadedLogoUrl] = useState<string | null>(null);
   const [logoMessage, setLogoMessage] = useState<string | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -211,7 +214,7 @@ export function CoverEditor() {
     setUploadedLogoUrl(dataUrl);
   }
 
-  async function runExport(kind: "pdf" | "png" | "print") {
+  async function runExport(kind: "pdf" | "png" | "print", consentOverride = false) {
     if (exportBusy) return;
 
     const values = form.getValues();
@@ -232,8 +235,10 @@ export function CoverEditor() {
       return;
     }
 
-    if ((kind === "pdf" || kind === "png") && !submissionConsent) {
-      setExportMessage({ type: "error", text: "Accept the privacy notice before submitting academic information and exporting." });
+    if ((kind === "pdf" || kind === "png") && !submissionConsent && !consentOverride) {
+      setPendingExportKind(kind);
+      setExportConsentChecked(false);
+      setExportConsentOpen(true);
       return;
     }
 
@@ -269,6 +274,15 @@ export function CoverEditor() {
     } finally {
       setExportBusy(null);
     }
+  }
+
+  async function confirmExportConsent() {
+    if (!exportConsentChecked || !pendingExportKind) return;
+    setSubmissionConsent(true);
+    setExportConsentOpen(false);
+    const kind = pendingExportKind;
+    setPendingExportKind(null);
+    await runExport(kind, true);
   }
 
   if (!mounted) {
@@ -420,24 +434,7 @@ export function CoverEditor() {
                 </div>
                 {exportMessage ? <p role="status" className={`mt-3 rounded-md px-3 py-2 text-xs font-medium ${exportMessage.type === "success" ? "bg-[#ecfdf3] text-success" : "bg-[#fff1f2] text-error"}`}>{exportMessage.text}</p> : null}
 
-                <div className="mt-5 border-t border-border pt-4">
-                  <p className="text-xs font-bold uppercase text-accent">Privacy and consent</p>
-                  <div className="mt-2 space-y-1 text-xs leading-5 text-muted">
-                    <p><span className="font-semibold text-main">Collected:</span> {STUDENT_PRIVACY_NOTICE.collection}</p>
-                    <p><span className="font-semibold text-main">Purpose:</span> {STUDENT_PRIVACY_NOTICE.purpose}</p>
-                    <p><span className="font-semibold text-main">Storage and access:</span> {STUDENT_PRIVACY_NOTICE.storage} Access: {STUDENT_PRIVACY_NOTICE.access}</p>
-                    <p><span className="font-semibold text-main">Retention:</span> {STUDENT_PRIVACY_NOTICE.retention}</p>
-                    <p><span className="font-semibold text-main">Deletion/correction:</span> {STUDENT_PRIVACY_NOTICE.deletion}</p>
-                    <p><span className="font-semibold text-main">Sharing:</span> {STUDENT_PRIVACY_NOTICE.sharing}</p>
-                    <p>Privacy notice version: {STUDENT_PRIVACY_POLICY_VERSION}</p>
-                  </div>
-                  <label className="mt-3 flex min-h-11 items-start gap-3 text-xs leading-5 text-main">
-                    <input type="checkbox" checked={submissionConsent} onChange={(event) => setSubmissionConsent(event.target.checked)} className="mt-0.5 size-5 shrink-0 accent-primary" />
-                    I understand and consent to sending this academic information to the application database.
-                  </label>
-                </div>
               </div>
-              <p className="mt-3 text-xs leading-5 text-muted">This is a preview, not the exported final document. Optional values remain intentionally omitted.</p>
               {(previewData.title.length > 250 || previewData.courseTitle.length > 200 || (previewData.groupMembers?.length ?? 0) > 10)
                 ? <p className="mt-2 rounded-md bg-[#fff7ed] px-3 py-2 text-xs font-medium text-warning" role="status">Content may exceed the safe A4 area. Shorten long fields or reduce group size.</p>
                 : null}
@@ -446,6 +443,55 @@ export function CoverEditor() {
           </div>
         </div>
       </Container>
+      {exportConsentOpen ? (
+        <div className="fixed inset-0 z-[70] grid place-items-center bg-[#172b45]/45 p-4" role="presentation">
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="export-consent-title"
+            className="max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-5 shadow-md sm:p-6"
+          >
+            <p className="text-sm font-bold uppercase text-accent">Privacy and consent</p>
+            <h2 id="export-consent-title" className="mt-2 text-xl font-bold text-main">
+              Consent to save and export
+            </h2>
+            <div className="mt-4 space-y-2 text-sm leading-6 text-muted">
+              <p><span className="font-semibold text-main">Collected:</span> {STUDENT_PRIVACY_NOTICE.collection}</p>
+              <p><span className="font-semibold text-main">Purpose:</span> {STUDENT_PRIVACY_NOTICE.purpose}</p>
+              <p><span className="font-semibold text-main">Storage and access:</span> {STUDENT_PRIVACY_NOTICE.storage} Access: {STUDENT_PRIVACY_NOTICE.access}</p>
+              <p><span className="font-semibold text-main">Retention:</span> {STUDENT_PRIVACY_NOTICE.retention}</p>
+              <p><span className="font-semibold text-main">Deletion/correction:</span> {STUDENT_PRIVACY_NOTICE.deletion}</p>
+              <p><span className="font-semibold text-main">Sharing:</span> {STUDENT_PRIVACY_NOTICE.sharing}</p>
+              <p>Privacy notice version: {STUDENT_PRIVACY_POLICY_VERSION}</p>
+            </div>
+            <label className="mt-4 flex min-h-11 items-start gap-3 text-sm leading-6 text-main">
+              <input
+                type="checkbox"
+                checked={exportConsentChecked}
+                onChange={(event) => setExportConsentChecked(event.target.checked)}
+                className="mt-1 size-5 shrink-0 accent-primary"
+              />
+              I understand and consent to sending this academic information to the application database.
+            </label>
+            <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setExportConsentOpen(false);
+                  setExportConsentChecked(false);
+                  setPendingExportKind(null);
+                }}
+              >
+                Cancel
+              </Button>
+              <Button type="button" disabled={!exportConsentChecked} onClick={() => void confirmExportConsent()}>
+                Consent and export
+              </Button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </main>
   );
 }

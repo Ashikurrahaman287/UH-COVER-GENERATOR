@@ -420,6 +420,8 @@ Add a new entry after each completed task.
 | 2026-12-17 | Task 14.6 — Complete UGC University Directory | Completed | 181 UGC university records integrated, category/filter behavior corrected, listing status marked unclear, and desktop/mobile browser captures added |
 | 2026-12-17 | Task 15 — Complete Testing and Quality Assurance | Local QA complete; live blockers remain | 96 tests pass, typecheck/build/diff pass, lint has 2 existing `<img>` warnings, local browser evidence captured, UGC migration and professional-theme migration gaps fixed; live Supabase/OTP, persistent rate limiting and owner policy decisions remain unverified |
 | 2026-12-18 | Task 16 — Production Preparation, Phase A | Audit complete; Phase B/C blocked | Repository, migrations, security, UGC, environment, Vercel, quality gates and rollback/readiness findings documented; no migrations applied and no deployment or infrastructure changes made |
+| 2026-12-18 | Undergraduate Hub branding and footer update | Completed | Added the provided Undergraduate Hub logo to the header and app icon, and expanded the footer with products, social links, backed-by information and the 2026-2027 copyright statement |
+| 2026-12-18 | Export consent placement update | Completed | Removed the always-visible privacy/consent block and preview notice from the template editor; PDF/PNG export opens consent confirmation only when required |
 | 2026-12-17 | Task 14.6 — Complete UGC University Directory | Completed | 181 UGC university records organized by public/private/international category, stable IDs preserved, Universal/Other behavior corrected, directory tests passed, and desktop/mobile screenshots captured |
 
 Keep historical entries. Do not overwrite previous session records.

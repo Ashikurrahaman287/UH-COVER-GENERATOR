@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Container } from "@/components/layout/container";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
@@ -24,9 +25,15 @@ export function Header() {
           className="flex min-w-0 items-center gap-3 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           aria-label="UH Cover Studio home"
         >
-          <span className="grid size-9 shrink-0 place-items-center rounded-md bg-primary text-sm font-bold text-white" aria-hidden="true">
-            UH
-          </span>
+          <Image
+            src="/undergraduate-hub-logo.png"
+            alt=""
+            width={44}
+            height={44}
+            priority
+            className="size-11 shrink-0 object-contain"
+            aria-hidden="true"
+          />
           <span className="min-w-0 leading-tight">
             <span className="block text-xs font-semibold text-accent">Undergraduate Hub</span>
             <span className="block truncate text-base font-bold text-main">UH Cover Studio</span>

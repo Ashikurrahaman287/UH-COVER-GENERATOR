@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   coverInformationSchema,
   isTemplateCompatible,
@@ -214,4 +215,11 @@ test("Universal and compatible university-specific templates validate", () => {
   assert.equal(isTemplateCompatible(findTemplateById("ewu-university"), "ewu"), true);
   assert.equal(isTemplateCompatible(findTemplateById("ewu-university"), "bracu"), false);
   assert.equal(isTemplateCompatible(findTemplateById("missing-template"), "ewu"), false);
+});
+
+test("privacy consent is export-triggered instead of always visible in the editor", () => {
+  const source = readFileSync("app/create/cover-editor.tsx", "utf8");
+  assert.equal(source.includes('setExportConsentOpen(true)'), true);
+  assert.equal(source.includes('This is a preview, not the exported final document.'), false);
+  assert.equal(source.includes('checked={submissionConsent}'), false);
 });
