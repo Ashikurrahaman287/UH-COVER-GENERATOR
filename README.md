@@ -1,4 +1,4 @@
-# UH Cover Studio   ASHIK
+# UH Cover Studio   
 
 ### A Free Academic Cover Page Generator for University Students in Bangladesh
 
@@ -449,4 +449,4 @@ UH Cover Studio is a product initiative of **Undergraduate Hub**, a Bangladesh-f
 
 The platform aims to make academic preparation more convenient through accessible and useful digital tools.
 
-**UH Cover Studio — Create. Preview. Download.**
+**UH Cover Studio — Create. Preview. Download.** ASHIK
